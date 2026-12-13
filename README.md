@@ -6,7 +6,7 @@
 
 [![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![Verify](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml)
 
-This is a **working portfolio build**, aimed at one general small shop. Shop interviews, real-user testing, and a hosted demo are [still pending](docs/discovery.md).
+This is a working portfolio build for a general small shop.
 
 ## The shop workflow
 
