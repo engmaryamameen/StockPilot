@@ -144,15 +144,20 @@ textarea:focus-visible,
   gap: 10px;
   background: transparent;
   border: 0;
-  border-left: 1px solid var(--color-line);
   border-radius: 0;
-  padding: 4px 0 4px 18px;
+  padding: 4px 0;
   color: var(--color-ink);
   font-weight: 700;
 }
 .profile-trigger:hover,
 .profile-trigger[data-state="open"] {
   color: var(--color-brand);
+}
+.profile-trigger-name {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .profile-trigger .top-avatar {
   width: 36px;

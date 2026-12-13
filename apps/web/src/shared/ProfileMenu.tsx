@@ -24,6 +24,7 @@ export function ProfileMenu({
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const firstName = me.name.trim().split(/\s+/)[0] || me.name;
   useEffect(() => {
     if (collapsed) setExpanded(false);
   }, [collapsed]);
@@ -88,7 +89,7 @@ export function ProfileMenu({
                 <span className="top-avatar" aria-hidden="true">
                   {me.name[0].toUpperCase()}
                 </span>
-                <span className="profile-trigger-name">{me.name}</span>
+                <span className="profile-trigger-name">Hello, {firstName}</span>
                 <ChevronDown
                   className="profile-chevron"
                   size={16}
