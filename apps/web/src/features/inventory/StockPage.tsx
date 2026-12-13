@@ -11,7 +11,7 @@ export function StockPage({
 }) {
   return (
     <div className="stock-history-page">
-      <div className="page-heading">
+      <div className="page-heading page-heading--compact">
         <div>
           <div className="eyebrow">EVERY CHANGE, ACCOUNTED FOR</div>
           <h1>Stock history</h1>

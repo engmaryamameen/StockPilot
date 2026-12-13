@@ -169,15 +169,6 @@
 .movement > strong {
   font-size: 15px;
 }
-.stock-history-page .page-heading {
-  margin-bottom: 17px;
-}
-.stock-history-page .eyebrow {
-  margin-bottom: 6px;
-}
-.stock-history-page .page-heading p {
-  margin-top: 6px;
-}
 .stock-history-card {
   border: 0;
   box-shadow: var(--shadow-card);

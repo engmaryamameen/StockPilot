@@ -31,7 +31,7 @@ export function OrdersPage({
 }) {
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading--compact">
         <div>
           <div className="eyebrow">CUSTOMER ORDERS</div>
           <h1>Orders</h1>

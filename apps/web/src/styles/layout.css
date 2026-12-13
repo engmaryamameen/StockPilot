@@ -277,6 +277,16 @@ textarea:focus-visible,
   font-size: 15px;
   line-height: 1.5;
 }
+.page-heading.page-heading--compact {
+  margin-bottom: 17px;
+}
+.page-heading--compact .eyebrow {
+  margin-bottom: 6px;
+}
+.page-heading--compact p {
+  margin-top: 0;
+  font-size: 13px;
+}
 .wave {
   color: #d4a041;
 }
