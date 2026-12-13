@@ -1,6 +1,7 @@
 import { History, Plus } from "lucide-react";
 import type { Dashboard } from "../../api/types";
-import { Empty, MovementRow } from "../../shared/ui";
+import { Empty } from "../../shared/ui";
+import { MovementPreview } from "../../shared/MovementPreview";
 export function StockPage({
   dashboard,
   onRecord,
@@ -9,7 +10,7 @@ export function StockPage({
   onRecord: () => void;
 }) {
   return (
-    <>
+    <div className="stock-history-page">
       <div className="page-heading">
         <div>
           <div className="eyebrow">EVERY CHANGE, ACCOUNTED FOR</div>
@@ -20,7 +21,7 @@ export function StockPage({
           <Plus size={18} /> Record stock
         </button>
       </div>
-      <div className="card">
+      <div className="card stock-history-card">
         <div className="card-head">
           <div>
             <h2>Latest movements</h2>
@@ -28,11 +29,7 @@ export function StockPage({
           </div>
         </div>
         {dashboard?.recentMovements.length ? (
-          <div className="list">
-            {dashboard.recentMovements.map((m) => (
-              <MovementRow key={m.id} m={m} />
-            ))}
-          </div>
+          <MovementPreview movements={dashboard.recentMovements} />
         ) : (
           <Empty
             icon={<History />}
@@ -41,6 +38,6 @@ export function StockPage({
           />
         )}
       </div>
-    </>
+    </div>
   );
 }
