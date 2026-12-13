@@ -2,6 +2,20 @@
   min-height: 100vh;
   background: #fff;
 }
+:root[data-theme="dark"] .auth-page {
+  color-scheme: light;
+  color: #1c2b29;
+  --color-ink: #1c2b29;
+  --color-muted: #62716d;
+  --color-soft: #788781;
+  --color-canvas: #f6f8f6;
+  --color-surface: #fff;
+  --color-surface-subtle: #f8faf8;
+  --color-line: #dce5e0;
+  --color-brand: #176d58;
+  --color-brand-hover: #105944;
+  --color-brand-soft: #e4f3eb;
+}
 .auth-card {
   display: grid;
   grid-template-columns: 47% 53%;

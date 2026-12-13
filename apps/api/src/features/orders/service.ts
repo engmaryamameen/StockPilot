@@ -22,17 +22,20 @@ type ProductRow = {
 };
 type ItemRow = { product_id: string; product_name: string; quantity: number };
 
-export async function listOrders(shopId: string, page: PageQuery) {
+export async function listOrders(shopId: string, page: PageQuery, search = "") {
+  const filter =
+    "o.shop_id=$1 AND (o.reference ILIKE $2 OR o.customer_name ILIKE $2)";
+  const params = [shopId, `%${search}%`];
   const [count, result] = await Promise.all([
     pool.query<{ total: number }>(
-      "SELECT count(*)::int AS total FROM orders WHERE shop_id=$1",
-      [shopId],
+      `SELECT count(*)::int AS total FROM orders o WHERE ${filter}`,
+      params,
     ),
     pool.query(
       `SELECT o.*,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::int AS total_minor
        FROM orders o LEFT JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id
-       WHERE o.shop_id=$1 GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT $2 OFFSET $3`,
-      [shopId, page.pageSize, (page.page - 1) * page.pageSize],
+       WHERE ${filter} GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT $3 OFFSET $4`,
+      [...params, page.pageSize, (page.page - 1) * page.pageSize],
     ),
   ]);
   return pageResult(result.rows, count.rows[0].total, page);

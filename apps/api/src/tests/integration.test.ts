@@ -349,6 +349,43 @@ test("product and order lists return bounded pages with stable totals", async ()
   );
 });
 
+test("order search matches references and customers within a shop", async () => {
+  const firstShop = await owner();
+  const secondShop = await owner();
+  const firstProduct = await product(firstShop);
+  const secondProduct = await product(secondShop);
+  const customerName = `Customer-${randomUUID()}`;
+  const created = await request<{ reference: string }>(
+    "/orders",
+    "POST",
+    { customerName, items: [{ productId: firstProduct.id, quantity: 1 }] },
+    firstShop,
+  );
+  assert.equal(created.status, 201);
+  await draft(secondShop, secondProduct.id);
+  const byCustomer = await request<{ items: Order[]; total: number }>(
+    `/orders?search=${encodeURIComponent(customerName)}`,
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(byCustomer.body.total, 1);
+  const byReference = await request<{ items: Order[]; total: number }>(
+    `/orders?search=${encodeURIComponent(created.body.reference)}`,
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(byReference.body.total, 1);
+  const otherShop = await request<{ items: Order[]; total: number }>(
+    `/orders?search=${encodeURIComponent(created.body.reference)}`,
+    "GET",
+    undefined,
+    secondShop,
+  );
+  assert.equal(otherShop.body.total, 0);
+});
+
 test("login and registration attempts are limited per email", async () => {
   const email = `limit-${randomUUID()}@example.test`;
   for (let attempt = 0; attempt < 10; attempt++) {

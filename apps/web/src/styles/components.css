@@ -30,6 +30,10 @@
 .stat-icon svg {
   width: 21px;
 }
+.stat-icon .basket-icon {
+  width: 26px;
+  height: 26px;
+}
 .mint,
 .product-icon.mint {
   background: var(--color-brand-soft);
@@ -264,6 +268,13 @@
   font-size: 13px;
   white-space: nowrap;
 }
+.product-search-pending {
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
 .table-wrap {
   overflow-x: auto;
 }
@@ -275,7 +286,7 @@ table {
 }
 th {
   padding: 15px 20px;
-  background: #f8faf8;
+  background: var(--color-surface-subtle);
   color: var(--color-muted);
   font-size: 11px;
   letter-spacing: 1px;
@@ -393,7 +404,7 @@ td strong {
   padding: 26px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  background: #fff;
+  background: var(--color-surface);
   box-shadow: 0 30px 90px #06181050;
   animation: modal-in var(--motion-base) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -446,7 +457,7 @@ td strong {
   padding: 11px 13px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   font-size: 14px;
 }
@@ -548,13 +559,13 @@ td strong {
   outline: none;
 }
 .select-option[data-highlighted] {
-  background: #f7faf8;
+  background: var(--color-surface-subtle);
   color: var(--color-brand);
 }
 .select-search-content {
   width: var(--radix-popover-trigger-width);
   max-height: min(390px, var(--radix-popover-content-available-height));
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: 10px;
   box-shadow: var(--shadow-popover);
@@ -567,7 +578,7 @@ td strong {
   padding: 9px 12px;
   border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
 }
@@ -591,7 +602,7 @@ td strong {
   padding: 9px 12px;
   border: 0;
   border-radius: 7px;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-ink);
   text-align: left;
   font-size: 14px;

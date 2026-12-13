@@ -1,12 +1,21 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Boxes, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import {
+  Boxes,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  X,
+} from "lucide-react";
 import {
   WorkspaceNavigation,
   workspaceNavigation,
 } from "./WorkspaceNavigation";
-import type { Me, Tab } from "../api/types";
+import type { Me, StaffMember, Tab } from "../api/types";
 import { ProfileMenu } from "../shared/ProfileMenu";
+import { WorkspaceSearch } from "../shared/WorkspaceSearch";
 
 type Props = {
   me: Me;
@@ -16,6 +25,9 @@ type Props = {
   onMobileNavChange: (open: boolean) => void;
   onNavigate: (tab: Tab) => void;
   onLogout: () => void;
+  onProductSearch: (query: string) => void;
+  onOrderSearch: (query: string) => void;
+  staff: StaffMember[];
   children: ReactNode;
 };
 
@@ -27,9 +39,21 @@ export function WorkspaceShell({
   onMobileNavChange,
   onNavigate,
   onLogout,
+  onProductSearch,
+  onOrderSearch,
+  staff,
   children,
 }: Props) {
   const [collapsed, setCollapsed] = useState(false);
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    window.localStorage.getItem("stockpilot-theme") === "dark"
+      ? "dark"
+      : "light",
+  );
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("stockpilot-theme", theme);
+  }, [theme]);
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 801px)");
     const closeDrawer = () => {
@@ -41,6 +65,8 @@ export function WorkspaceShell({
   const items = workspaceNavigation.filter(
     (item) => item.key !== "team" || me.role === "owner",
   );
+  const activeLabel =
+    items.find((item) => item.key === activeTab)?.label ?? "Overview";
   const navigate = (tab: Tab) => {
     onNavigate(tab);
     onMobileNavChange(false);
@@ -107,38 +133,51 @@ export function WorkspaceShell({
         </Dialog.Portal>
         <main className="main">
           <header className="topbar">
-            <button
-              className="icon desktop-navigation-toggle"
-              aria-label={
-                collapsed ? "Expand navigation" : "Collapse navigation"
-              }
-              aria-expanded={!collapsed}
-              aria-controls="desktop-navigation"
-              onClick={() => setCollapsed((value) => !value)}
-            >
-              {collapsed ? (
-                <PanelLeftOpen size={20} />
-              ) : (
-                <PanelLeftClose size={20} />
-              )}
-            </button>
-            <Dialog.Trigger asChild>
+            <div className="topbar-leading">
               <button
-                className="icon mobile-only"
-                id="mobile-navigation-trigger"
-                aria-label="Open navigation"
-                aria-expanded={mobileNavOpen}
-                onClick={() => onMobileNavChange(true)}
+                className="icon desktop-navigation-toggle"
+                aria-label={
+                  collapsed ? "Expand navigation" : "Collapse navigation"
+                }
+                aria-expanded={!collapsed}
+                aria-controls="desktop-navigation"
+                onClick={() => setCollapsed((value) => !value)}
               >
-                <Menu />
+                {collapsed ? (
+                  <PanelLeftOpen size={20} />
+                ) : (
+                  <PanelLeftClose size={20} />
+                )}
               </button>
-            </Dialog.Trigger>
-            <div className="breadcrumb">
-              Workspace <span>/</span>{" "}
-              <strong>
-                {items.find((item) => item.key === activeTab)?.label}
-              </strong>
+              <Dialog.Trigger asChild>
+                <button
+                  className="icon mobile-only"
+                  id="mobile-navigation-trigger"
+                  aria-label="Open navigation"
+                  aria-expanded={mobileNavOpen}
+                  onClick={() => onMobileNavChange(true)}
+                >
+                  <Menu size={21} />
+                </button>
+              </Dialog.Trigger>
+              <div
+                className="breadcrumb"
+                aria-label={`Workspace, ${activeLabel}`}
+              >
+                <span>Workspace</span>
+                <span className="breadcrumb-separator" aria-hidden="true">
+                  /
+                </span>
+                <strong>{activeLabel}</strong>
+              </div>
             </div>
+            <WorkspaceSearch
+              canManageTeam={me.role === "owner"}
+              onNavigate={navigate}
+              onProductSearch={onProductSearch}
+              onOrderSearch={onOrderSearch}
+              staff={staff}
+            />
             <div className="top-actions">
               <span className="today">
                 {new Date().toLocaleDateString(undefined, {
@@ -147,6 +186,14 @@ export function WorkspaceShell({
                   day: "numeric",
                 })}
               </span>
+              <button
+                className="icon theme-toggle"
+                aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+                title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+                onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+              >
+                {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
+              </button>
               <ProfileMenu me={me} onLogout={onLogout} />
             </div>
           </header>

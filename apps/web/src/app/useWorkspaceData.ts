@@ -17,6 +17,7 @@ type Snapshot = {
   productPage: number;
   orderPage: number;
   productSearch: string;
+  orderSearch: string;
   products: Page<Product>;
   orders: Page<Order>;
   productOptions: Product[];
@@ -31,6 +32,7 @@ export function useWorkspaceData(
   productPage: number,
   orderPage: number,
   productSearch: string,
+  orderSearch: string,
   onError: (error: unknown) => void,
 ) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -47,7 +49,7 @@ export function useWorkspaceData(
         cached?.shopId === me.shopId && cached.role === me.role && !force
           ? cached
           : null;
-      setLoading(true);
+      setLoading(!cached);
       try {
         const [products, orders, productOptions, dashboard, staff] =
           await Promise.all([
@@ -57,9 +59,12 @@ export function useWorkspaceData(
               : api<Page<Product>>(
                   `/products?page=${productPage}&search=${encodeURIComponent(productSearch)}`,
                 ),
-            previous?.orderPage === orderPage
+            previous?.orderPage === orderPage &&
+            previous.orderSearch === orderSearch
               ? Promise.resolve(previous.orders)
-              : api<Page<Order>>(`/orders?page=${orderPage}`),
+              : api<Page<Order>>(
+                  `/orders?page=${orderPage}&search=${encodeURIComponent(orderSearch)}`,
+                ),
             previous
               ? Promise.resolve(previous.productOptions)
               : api<Page<Product>>("/products?pageSize=100").then(
@@ -83,6 +88,7 @@ export function useWorkspaceData(
             productPage,
             orderPage,
             productSearch,
+            orderSearch,
             products,
             orders,
             productOptions,
@@ -98,7 +104,7 @@ export function useWorkspaceData(
         if (requestId === requestSequence.current) setLoading(false);
       }
     },
-    [me, from, to, productPage, orderPage, productSearch],
+    [me, from, to, productPage, orderPage, productSearch, orderSearch],
   );
 
   useEffect(() => {
@@ -123,6 +129,11 @@ export function useWorkspaceData(
     },
     productOptions: current?.productOptions ?? [],
     loading,
+    productsPending:
+      current?.productSearch !== productSearch ||
+      current?.productPage !== productPage,
+    ordersPending:
+      current?.orderSearch !== orderSearch || current?.orderPage !== orderPage,
     dashboard:
       current?.from === from && current.to === to ? current.dashboard : null,
     staff: current?.staff ?? [],

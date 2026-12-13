@@ -54,7 +54,7 @@
   place-items: center;
   border: 1px solid #b5cfc1;
   border-radius: 50%;
-  background: #ffffff80;
+  background: var(--color-surface-subtle);
   color: var(--color-brand);
   font-size: 14px;
   font-weight: 750;
@@ -111,7 +111,7 @@
   text-align: left;
   font-size: 14px;
   font-weight: 550;
-  transition: color var(--motion-fast);
+  transition: color var(--motion-fast) ease;
 }
 .nav-item svg {
   flex: none;
@@ -122,7 +122,7 @@
 }
 .nav-item.active {
   color: var(--color-brand);
-  background: #ffffff85;
+  background: var(--color-surface);
   font-weight: 750;
 }
 .nav-item.active::before {
@@ -242,14 +242,14 @@
 .nav-item:focus-visible .nav-tooltip {
   transition-delay: 0ms;
 }
-.topbar {
-  gap: 16px;
-}
-.topbar .breadcrumb {
-  flex: 1;
-}
 .desktop-navigation-toggle {
   flex: none;
+  width: 40px;
+  height: 40px;
+  color: var(--color-muted);
+}
+.desktop-navigation-toggle:hover {
+  color: var(--color-brand);
 }
 .navigation-backdrop {
   position: fixed;
@@ -393,7 +393,7 @@
 }
 .sidebar-profile-options .sign-out-action:hover,
 .profile-menu .sign-out-action[data-highlighted] {
-  color: #813026;
+  color: var(--color-danger);
   background: transparent;
 }
 

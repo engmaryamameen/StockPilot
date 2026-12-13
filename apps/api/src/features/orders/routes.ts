@@ -17,7 +17,11 @@ router.get(
   "/api/orders",
   asyncRoute(async (request, response) => {
     response.json(
-      await listOrders(actor(request).shopId, pageQuery.parse(request.query)),
+      await listOrders(
+        actor(request).shopId,
+        pageQuery.parse(request.query),
+        String(request.query.search || "").slice(0, 100),
+      ),
     );
   }),
 );

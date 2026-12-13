@@ -1,20 +1,15 @@
 import { useState } from "react";
-import {
-  Boxes,
-  LayoutDashboard,
-  Package,
-  ShoppingBag,
-  Users,
-} from "lucide-react";
+import { Boxes, LayoutDashboard } from "lucide-react";
+import { BasketIcon, ProductsIcon, TeamIcon } from "../shared/icons";
 import { ProfileMenu } from "../shared/ProfileMenu";
 import type { Me, Tab } from "../api/types";
 
 export const workspaceNavigation = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
-  { key: "products", label: "Products", icon: Package },
+  { key: "products", label: "Products", icon: ProductsIcon },
   { key: "stock", label: "Stock history", icon: Boxes },
-  { key: "orders", label: "Orders", icon: ShoppingBag },
-  { key: "team", label: "Team", icon: Users },
+  { key: "orders", label: "Orders", icon: BasketIcon },
+  { key: "team", label: "Team", icon: TeamIcon },
 ] as const;
 
 type Props = {

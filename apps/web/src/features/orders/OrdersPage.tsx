@@ -1,4 +1,5 @@
-import { Download, Plus, ShoppingBag } from "lucide-react";
+import { Download, Plus } from "lucide-react";
+import { BasketIcon } from "../../shared/icons";
 import type { Me, Order, Page } from "../../api/types";
 import { date, fmt } from "../../shared/format";
 import { Empty, Status } from "../../shared/ui";
@@ -7,6 +8,9 @@ export function OrdersPage({
   me,
   orders,
   pagination,
+  search,
+  pending,
+  onClearSearch,
   onPageChange,
   onExport,
   onNewOrder,
@@ -16,6 +20,9 @@ export function OrdersPage({
   me: Me;
   orders: Order[];
   pagination: Page<Order>;
+  search: string;
+  pending: boolean;
+  onClearSearch: () => void;
   onPageChange: (page: number) => void;
   onExport: () => void;
   onNewOrder: () => void;
@@ -42,7 +49,23 @@ export function OrdersPage({
         </div>
       </div>
       <div className="card table-card">
-        {orders.length ? (
+        {search && (
+          <div className="toolbar product-results-toolbar">
+            <span className="count" aria-live="polite">
+              {pending
+                ? "Searching orders…"
+                : `${pagination.total} ${pagination.total === 1 ? "order" : "orders"} matching “${search}”`}
+            </span>
+            <button className="text-button" onClick={onClearSearch}>
+              Clear search
+            </button>
+          </div>
+        )}
+        {pending ? (
+          <div className="product-search-pending" role="status">
+            Finding matching orders…
+          </div>
+        ) : orders.length ? (
           <>
             <div className="table-wrap">
               <table>
@@ -128,9 +151,13 @@ export function OrdersPage({
           </>
         ) : (
           <Empty
-            icon={<ShoppingBag />}
-            title="No orders yet"
-            text="Create a draft order to start selling."
+            icon={<BasketIcon />}
+            title={search ? "No orders match" : "No orders yet"}
+            text={
+              search
+                ? "Try another reference or customer name."
+                : "Create a draft order to start selling."
+            }
           />
         )}
       </div>

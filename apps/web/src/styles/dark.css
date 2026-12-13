@@ -1,0 +1,68 @@
+:root[data-theme="dark"] .shell {
+  background:
+    radial-gradient(ellipse 60% 45% at 78% 0%, #244d8270, transparent 75%),
+    radial-gradient(ellipse 50% 50% at 12% 85%, #27376765, transparent 78%),
+    linear-gradient(145deg, #0b1424, #111e35 58%, #0c1628);
+  background-size: 125% 125%;
+  animation: ambient-drift 24s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] .main {
+  background: transparent;
+}
+:root[data-theme="dark"] .sidebar {
+  background: linear-gradient(165deg, #101d32f2, #0d1729f5);
+}
+:root[data-theme="dark"] .topbar {
+  background: #152239f5;
+}
+:root[data-theme="dark"] .card {
+  background: linear-gradient(155deg, #1a2a43, #17243b 78%);
+}
+:root[data-theme="dark"] .profile-menu {
+  box-shadow: 0 16px 40px #0308178c;
+}
+:root[data-theme="dark"] .blue,
+:root[data-theme="dark"] .product-icon.blue,
+:root[data-theme="dark"] .status.draft {
+  background: #263d64;
+  color: #a6c8ff;
+}
+:root[data-theme="dark"] .purple {
+  background: #393457;
+  color: #d1b9f4;
+}
+:root[data-theme="dark"] .product-icon,
+:root[data-theme="dark"] .neutral-pill,
+:root[data-theme="dark"] .status.cancelled {
+  background: #263650;
+  color: #bbcee9;
+}
+:root[data-theme="dark"] .mobile-sidebar {
+  background: linear-gradient(155deg, #152640, #0c1729);
+}
+:root[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #20304a 0%, #30446a 50%, #20304a 100%);
+  background-size: 200% 100%;
+}
+:root[data-theme="dark"] .nav-tooltip,
+:root[data-theme="dark"] .nav-tooltip::before {
+  background: #182a46;
+}
+@keyframes ambient-drift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 35%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .shell {
+    animation: none;
+  }
+  .workspace-search-panel,
+  .workspace-search-panel[data-state="closed"],
+  .skeleton {
+    animation-duration: 0.01ms;
+  }
+}
