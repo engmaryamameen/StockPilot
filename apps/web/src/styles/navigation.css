@@ -199,20 +199,48 @@
 .nav-tooltip {
   position: absolute;
   z-index: 40;
-  left: calc(100% + 12px);
-  padding: 8px 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 8px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-card);
+  left: calc(100% + 14px);
+  padding: 9px 13px;
+  border: 1px solid #ffffff20;
+  border-radius: 9px;
+  background: #183b32;
+  color: #fff;
+  box-shadow: 0 6px 18px #142b2929;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1px;
   white-space: nowrap;
   pointer-events: none;
+  opacity: 0;
   visibility: hidden;
+  transform: translateX(-5px);
+  transition:
+    opacity 160ms ease-out,
+    transform 160ms ease-out,
+    visibility 160ms;
 }
-.nav-item:hover .nav-tooltip,
-.nav-item:focus-visible .nav-tooltip {
+.nav-tooltip::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: calc(50% - 4px);
+  width: 7px;
+  height: 7px;
+  background: #183b32;
+  border-left: 1px solid #ffffff20;
+  border-bottom: 1px solid #ffffff20;
+  transform: rotate(45deg);
+}
+.nav-item:not([data-tooltip-dismissed="true"]):hover .nav-tooltip,
+.nav-item:not([data-tooltip-dismissed="true"]):focus-visible .nav-tooltip {
+  opacity: 1;
   visibility: visible;
+  transform: translateX(0);
+  transition-delay: 120ms;
+}
+.nav-item:focus-visible .nav-tooltip {
+  transition-delay: 0ms;
 }
 .topbar {
   gap: 16px;

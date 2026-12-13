@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Boxes,
   LayoutDashboard,
@@ -35,6 +36,7 @@ export function WorkspaceNavigation({
   onLogout,
   onExpand,
 }: Props) {
+  const [dismissedTooltip, setDismissedTooltip] = useState<Tab | null>(null);
   return (
     <>
       <ProfileMenu
@@ -51,6 +53,12 @@ export function WorkspaceNavigation({
           .map(({ key, label, icon: Icon }) => (
             <button
               key={key}
+              data-tooltip-dismissed={dismissedTooltip === key}
+              onMouseEnter={() => setDismissedTooltip(null)}
+              onFocus={() => setDismissedTooltip(null)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") setDismissedTooltip(key);
+              }}
               className={`nav-item ${activeTab === key ? "active" : ""}`}
               aria-current={activeTab === key ? "page" : undefined}
               aria-label={
