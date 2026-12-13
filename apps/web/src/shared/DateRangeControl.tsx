@@ -1,43 +1,26 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  X,
-} from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { DayPicker, type ChevronProps, type DateRange } from "react-day-picker";
+import {
+  addMonths,
+  CalendarMonth,
+  dateKey,
+  monthOf,
+  parseDateKey,
+} from "./CalendarMonth";
 import { CalendarIcon } from "./icons";
 
-const localDate = (value: Date) =>
-  `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
-const parseDate = (value: string) => new Date(`${value}T12:00:00`);
 const displayDate = (value: string) =>
-  parseDate(value).toLocaleDateString(undefined, {
+  parseDateKey(value).toLocaleDateString(undefined, {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
 
-function CalendarChevron({ orientation, className, style }: ChevronProps) {
-  const Icon =
-    orientation === "left"
-      ? ChevronLeft
-      : orientation === "right"
-        ? ChevronRight
-        : orientation === "up"
-          ? ChevronUp
-          : ChevronDown;
-  return (
-    <Icon
-      size={23}
-      strokeWidth={2.8}
-      className={className}
-      style={style}
-      aria-hidden="true"
-    />
-  );
+function initialMonths(from: string, to: string): [Date, Date] {
+  const right = monthOf(parseDateKey(to));
+  const first = monthOf(parseDateKey(from));
+  return [first < right ? first : addMonths(right, -1), right];
 }
 
 export function DateRangeControl({
@@ -50,125 +33,75 @@ export function DateRangeControl({
   onChange: (from: string, to: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [wide, setWide] = useState(
-    () => window.matchMedia("(min-width: 801px)").matches,
+  const [range, setRange] = useState({ start: from, end: to });
+  const [preview, setPreview] = useState("");
+  const [months, setMonths] = useState<[Date, Date]>(() =>
+    initialMonths(from, to),
   );
-  const [draft, setDraft] = useState<DateRange>();
-  const [hovered, setHovered] = useState<Date>();
+  const today = dateKey(new Date());
+  const currentMonth = monthOf(parseDateKey(today));
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 801px)");
     const update = () => {
-      setWide(media.matches);
       setOpen(false);
     };
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
 
-  const changeOpen = (next: boolean) => {
+  function changeOpen(next: boolean) {
     setOpen(next);
     if (next) {
-      setDraft(undefined);
-      setHovered(undefined);
+      setRange({ start: from, end: to });
+      setMonths(initialMonths(from, to));
+      setPreview("");
     }
-  };
-  const apply = (start: Date, end: Date) => {
-    onChange(localDate(start), localDate(end));
+  }
+  function apply(start: string, end: string) {
+    onChange(start, end);
     setOpen(false);
-  };
-  const preset = (days: number) => {
+  }
+  function preset(days: number) {
     const end = new Date();
     const start = new Date();
     start.setDate(end.getDate() - days + 1);
-    apply(start, end);
-  };
-  const preview =
-    draft?.from && !draft.to && hovered
-      ? {
-          from: draft.from < hovered ? draft.from : hovered,
-          to: draft.from < hovered ? hovered : draft.from,
-        }
-      : undefined;
-  const selected = draft ?? { from: parseDate(from), to: parseDate(to) };
-  const defaultMonth = parseDate(to);
-  defaultMonth.setMonth(defaultMonth.getMonth() - (wide ? 1 : 0), 1);
-
-  const trigger = (
-    <button className="date-trigger" aria-label="Choose reporting date range">
-      <CalendarIcon size={18} aria-hidden="true" />
-      <span>
-        {displayDate(from)} – {displayDate(to)}
-      </span>
-      <ChevronDown size={16} aria-hidden="true" />
-    </button>
-  );
-  const calendar = (
-    <>
-      <div className="date-presets" aria-label="Date range presets">
-        <button onClick={() => preset(1)}>Today</button>
-        <button onClick={() => preset(7)}>Last 7 days</button>
-        <button onClick={() => preset(30)}>Last 30 days</button>
-      </div>
-      <div onMouseLeave={() => setHovered(undefined)}>
-        <DayPicker
-          components={{ Chevron: CalendarChevron }}
-          mode="range"
-          selected={selected}
-          onSelect={(_range, day) => {
-            setDraft((current) => {
-              if (!current?.from || current.to) return { from: day };
-              return day < current.from
-                ? { from: day, to: current.from }
-                : { from: current.from, to: day };
-            });
-            setHovered(undefined);
-          }}
-          onDayMouseEnter={(day, modifiers) => {
-            if (!modifiers.disabled && draft?.from && !draft.to)
-              setHovered(day);
-          }}
-          onDayFocus={(day, modifiers) => {
-            if (!modifiers.disabled && draft?.from && !draft.to)
-              setHovered(day);
-          }}
-          modifiers={{
-            rangePreview: preview ?? [],
-            rangePreviewEnd: preview ? hovered : [],
-          }}
-          modifiersClassNames={{
-            rangePreview: "range-preview",
-            rangePreviewEnd: "range-preview-end",
-          }}
-          numberOfMonths={wide ? 2 : 1}
-          defaultMonth={defaultMonth}
-          disabled={{ after: new Date() }}
-          fixedWeeks
-        />
-      </div>
-      <div className="date-actions">
-        <span aria-live="polite">
-          {draft?.from
-            ? displayDate(localDate(draft.from))
-            : "Select a start date"}
-          {draft?.to ? ` – ${displayDate(localDate(draft.to))}` : ""}
-        </span>
-        <button
-          className="primary"
-          disabled={!draft?.from || !draft?.to}
-          onClick={() => {
-            if (draft?.from && draft.to) apply(draft.from, draft.to);
-          }}
-        >
-          Apply
-        </button>
-      </div>
-    </>
-  );
+    apply(dateKey(start), dateKey(end));
+  }
+  function select(date: string) {
+    setRange((current) => {
+      if (!current.start || current.end) return { start: date, end: "" };
+      return date < current.start
+        ? { start: date, end: current.start }
+        : { start: current.start, end: date };
+    });
+    setPreview("");
+  }
+  function moveMonth(index: 0 | 1, delta: number) {
+    setMonths((current) => {
+      const next: [Date, Date] = [...current];
+      next[index] = addMonths(next[index], delta);
+      if (index === 0 && next[0] >= next[1]) next[1] = addMonths(next[0], 1);
+      if (index === 1 && next[1] <= next[0]) next[0] = addMonths(next[1], -1);
+      return next;
+    });
+  }
 
   return (
     <Dialog.Root open={open} onOpenChange={changeOpen}>
-      <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          className="date-trigger"
+          aria-label="Choose reporting date range"
+        >
+          <CalendarIcon size={18} aria-hidden="true" />
+          <span>
+            {displayDate(from)} – {displayDate(to)}
+          </span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="modal-backdrop" />
         <Dialog.Content className="date-sheet" aria-describedby={undefined}>
@@ -178,7 +111,63 @@ export function DateRangeControl({
               <X size={20} />
             </Dialog.Close>
           </div>
-          {calendar}
+          <div className="date-sheet-body">
+            <div className="date-presets" aria-label="Date range presets">
+              <button type="button" onClick={() => preset(1)}>
+                Today
+              </button>
+              <button type="button" onClick={() => preset(7)}>
+                Last 7 days
+              </button>
+              <button type="button" onClick={() => preset(30)}>
+                Last 30 days
+              </button>
+            </div>
+            <div
+              className="calendar-months"
+              onMouseLeave={() => setPreview("")}
+            >
+              {months.map((month, index) => (
+                <div
+                  key={index}
+                  className={index === 0 ? "calendar-first-month" : undefined}
+                >
+                  <CalendarMonth
+                    month={month}
+                    start={range.start}
+                    end={range.end}
+                    preview={preview}
+                    today={today}
+                    position={index === 0 ? "start" : "end"}
+                    nextDisabled={
+                      index === 0
+                        ? addMonths(month, 1) >= currentMonth
+                        : month >= currentMonth
+                    }
+                    onMove={(delta) => moveMonth(index as 0 | 1, delta)}
+                    onSelect={select}
+                    onPreview={(date) => {
+                      if (range.start && !range.end) setPreview(date);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="date-actions">
+            <span aria-live="polite">
+              {range.start ? displayDate(range.start) : "Select a start date"}
+              {range.end ? ` – ${displayDate(range.end)}` : ""}
+            </span>
+            <button
+              type="button"
+              className="primary"
+              disabled={!range.start || !range.end}
+              onClick={() => apply(range.start, range.end)}
+            >
+              Apply
+            </button>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

@@ -1,7 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { ToastProvider } from "./shared/ToastProvider";
 import { App } from "./app/App";
-import "react-day-picker/style.css";
 import "./styles/tokens.css";
 import "./styles/layout.css";
 import "./styles/navigation.css";
