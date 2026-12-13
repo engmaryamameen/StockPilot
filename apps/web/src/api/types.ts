@@ -88,3 +88,10 @@ export type StaffMember = {
   active: boolean;
   permissions: Permission[];
 };
+
+export type PendingInvitation = {
+  id: string;
+  email: string;
+  created_at: string;
+  expires_at: string;
+};

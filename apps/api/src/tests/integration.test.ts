@@ -538,6 +538,17 @@ test("shop records are isolated and deactivated staff lose access", async () => 
   );
   assert.equal(invite.status, 201);
   assert.equal(invite.body.emailSent, false);
+  const pending = await request<
+    { email: string; created_at: string; expires_at: string }[]
+  >("/invitations", "GET", undefined, firstShop);
+  assert.equal(pending.status, 200);
+  assert.equal(pending.body.length, 1);
+  assert.equal("token_hash" in pending.body[0], false);
+  assert.deepEqual(
+    (await request<unknown[]>("/invitations", "GET", undefined, secondShop))
+      .body,
+    [],
+  );
   const token = new URL(invite.body.inviteUrl).searchParams.get("invite");
   const accepted = await request("/invitations/accept", "POST", {
     token,
@@ -545,6 +556,15 @@ test("shop records are isolated and deactivated staff lose access", async () => 
     password: "safe-password-123",
   });
   assert.equal(accepted.status, 201);
+  assert.deepEqual(
+    (await request<unknown[]>("/invitations", "GET", undefined, firstShop))
+      .body,
+    [],
+  );
+  assert.equal(
+    (await request("/invitations", "GET", undefined, accepted.cookie)).status,
+    403,
+  );
   assert.equal(
     (await request("/staff", "GET", undefined, accepted.cookie)).status,
     403,

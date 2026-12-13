@@ -5,6 +5,7 @@ import type {
   Me,
   Order,
   Movement,
+  PendingInvitation,
   Page,
   Product,
   StaffMember,
@@ -30,6 +31,7 @@ type Snapshot = {
   dashboard: Dashboard | null;
   stockMovements: Movement[];
   staff: StaffMember[];
+  invitations: PendingInvitation[];
 };
 
 export function useWorkspaceData(
@@ -68,6 +70,7 @@ export function useWorkspaceData(
           dashboard,
           stockMovements,
           staff,
+          invitations,
         ] = await Promise.all([
           !can(me, "products.view")
             ? Promise.resolve({
@@ -121,6 +124,11 @@ export function useWorkspaceData(
               ? Promise.resolve(previous.staff)
               : api<StaffMember[]>("/staff")
             : Promise.resolve([]),
+          me.role === "owner"
+            ? previous
+              ? Promise.resolve(previous.invitations)
+              : api<PendingInvitation[]>("/invitations")
+            : Promise.resolve([]),
         ]);
         if (requestId === requestSequence.current) {
           const next = {
@@ -140,6 +148,7 @@ export function useWorkspaceData(
             dashboard,
             stockMovements,
             staff,
+            invitations,
           };
           snapshotRef.current = next;
           setSnapshot(next);
@@ -189,6 +198,7 @@ export function useWorkspaceData(
       current?.from === from && current.to === to ? current.dashboard : null,
     stockMovements: current?.stockMovements ?? [],
     staff: current?.staff ?? [],
+    invitations: current?.invitations ?? [],
     refresh,
   };
 }

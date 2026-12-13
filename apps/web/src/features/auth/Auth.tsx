@@ -56,10 +56,10 @@ export function Auth({
       onSuccess(
         user,
         mode === "login"
-          ? `Welcome back, ${user.name.split(" ")[0]}! Your shop is ready.`
+          ? `Welcome back, ${user.name.split(" ")[0]}.`
           : mode === "register"
-            ? `Welcome to StockPilot! ${user.shopName} is ready for your first product.`
-            : `You’re in! Welcome to ${user.shopName}.`,
+            ? `Welcome to StockPilot. ${user.shopName} is ready.`
+            : `Welcome to ${user.shopName}.`,
       );
       history.replaceState({}, "", location.pathname);
     } catch (e) {

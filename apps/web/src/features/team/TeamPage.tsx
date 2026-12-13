@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import type { StaffMember } from "../../api/types";
+import { MailCheck, Plus } from "lucide-react";
+import type { PendingInvitation, StaffMember } from "../../api/types";
 import { Modal } from "../../shared/ui";
 import { PermissionFields } from "./PermissionFields";
 import type { Permission } from "../../shared/permissions";
 export function TeamPage({
   staff,
+  invitations,
   onInvite,
   onToggle,
   onPermissions,
 }: {
   staff: StaffMember[];
+  invitations: PendingInvitation[];
   onInvite: () => void;
   onToggle: (member: StaffMember) => void;
   onPermissions: (
@@ -31,7 +33,7 @@ export function TeamPage({
         <div>
           <div className="eyebrow">PEOPLE & ACCESS</div>
           <h1>Team</h1>
-          <p>Invite staff and manage their shop access.</p>
+          <p>Manage your team and invitations.</p>
         </div>
         <button className="primary" onClick={onInvite}>
           <Plus size={18} /> Invite staff
@@ -117,6 +119,52 @@ export function TeamPage({
           ))}
         </div>
       </div>
+      <section className="team-pending" aria-labelledby="team-pending-title">
+        <div className="team-pending-heading">
+          <div>
+            <h2 id="team-pending-title">Pending invitations</h2>
+            <p>
+              Invitations awaiting a response. Links expire after seven days.
+            </p>
+          </div>
+          <span className="team-pending-count">{invitations.length}</span>
+        </div>
+        {invitations.length ? (
+          <div className="team-invitation-list">
+            {invitations.map((invitation) => (
+              <div className="team-invitation" key={invitation.id}>
+                <div className="team-invitation-person">
+                  <strong>{invitation.email}</strong>
+                  <span>
+                    Sent {formatInvitationDate(invitation.created_at)}
+                  </span>
+                </div>
+                <div className="team-invitation-meta">
+                  <span>
+                    Expires {formatInvitationDate(invitation.expires_at)}
+                  </span>
+                  <span className="team-pending-status">
+                    Awaiting acceptance
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="team-pending-empty">
+            <span className="team-pending-empty-icon" aria-hidden="true">
+              <MailCheck size={22} strokeWidth={1.7} />
+            </span>
+            <div>
+              <strong>No pending invitations</strong>
+              <p>Invitations appear here until your teammate joins.</p>
+            </div>
+            <button type="button" onClick={onInvite}>
+              Invite someone <Plus size={16} />
+            </button>
+          </div>
+        )}
+      </section>
       {editing && (
         <Modal
           title={`Permissions · ${editing.name}`}
@@ -151,4 +199,12 @@ export function TeamPage({
       )}
     </>
   );
+}
+
+function formatInvitationDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(value));
 }

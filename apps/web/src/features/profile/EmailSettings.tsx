@@ -32,7 +32,7 @@ export function EmailSettings({
       (result) =>
         result.developmentCode
           ? "Local verification code is ready."
-          : "Verification code sent. Check your email.",
+          : `Verification code sent to ${email}.`,
       (result) => {
         setPending(true);
         if (result.developmentCode) setCode(result.developmentCode);
@@ -43,7 +43,7 @@ export function EmailSettings({
     event.preventDefault();
     void run(
       () => send<Profile>("/profile/email", { code }),
-      "Your email address was updated.",
+      "Email address updated.",
       (value) => {
         onUpdated(value);
         setPending(false);

@@ -35,7 +35,7 @@ export function ProfileIdentity({
         });
         return response.json() as Promise<Profile>;
       },
-      "Your photo was updated.",
+      "Profile photo updated.",
       onUpdated,
     );
   }
@@ -91,7 +91,7 @@ export function ProfileIdentity({
             onClick={() =>
               void run(
                 () => api<Profile>("/profile/avatar", { method: "DELETE" }),
-                "Your photo was removed.",
+                "Profile photo removed.",
                 onUpdated,
               )
             }
