@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect, useId, useRef } from "react";
 import { ArrowDownLeft, ArrowUpRight, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 import type { Movement } from "../api/types";
 import { date } from "./format";
 
@@ -77,19 +78,60 @@ export function Modal({
   children: React.ReactNode;
   error?: string;
 }) {
+  const titleId = useId();
+  const contentRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(
+    typeof document !== "undefined" &&
+      document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null,
+  );
+  useEffect(
+    () => () => {
+      const target = returnFocus.current;
+      if (target?.isConnected) requestAnimationFrame(() => target.focus());
+    },
+    [],
+  );
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <div className="modal" onMouseDown={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <h2>{title}</h2>
-          <button className="icon" onClick={onClose}>
-            <X size={20} />
-          </button>
-        </div>
-        {error && <div className="alert error">{error}</div>}
-        {children}
-      </div>
-    </div>
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <Dialog.Portal>
+        <Dialog.Overlay className="modal-backdrop" />
+        <Dialog.Content
+          ref={contentRef}
+          className="modal"
+          aria-labelledby={titleId}
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            const field = contentRef.current?.querySelector<HTMLElement>(
+              "input, textarea, [role='combobox']",
+            );
+            if (field) {
+              event.preventDefault();
+              field.focus();
+            }
+          }}
+        >
+          <div className="modal-head">
+            <Dialog.Title id={titleId}>{title}</Dialog.Title>
+            <Dialog.Close className="icon" aria-label="Close dialog">
+              <X size={20} />
+            </Dialog.Close>
+          </div>
+          {error && (
+            <div className="alert error" role="alert">
+              {error}
+            </div>
+          )}
+          {children}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 export function Field({
@@ -99,10 +141,14 @@ export function Field({
   label: string;
   children: React.ReactNode;
 }) {
+  const id = useId();
+  const child = React.isValidElement<{ id?: string }>(children)
+    ? React.cloneElement(children, { id: children.props.id ?? id })
+    : children;
   return (
-    <label className="field">
+    <label className="field" htmlFor={id}>
       <span>{label}</span>
-      {children}
+      {child}
     </label>
   );
 }

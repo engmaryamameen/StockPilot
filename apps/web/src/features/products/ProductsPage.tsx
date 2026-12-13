@@ -1,12 +1,15 @@
 import { Download, Package, Plus, Search } from "lucide-react";
-import type { Me, Product } from "../../api/types";
+import type { Me, Page, Product } from "../../api/types";
 import { fmt } from "../../shared/format";
 import { Empty } from "../../shared/ui";
+import { Pagination } from "../../shared/Pagination";
 export function ProductsPage({
   me,
   products,
+  pagination,
   search,
   onSearch,
+  onPageChange,
   onExport,
   onAdd,
   onEdit,
@@ -14,18 +17,15 @@ export function ProductsPage({
 }: {
   me: Me;
   products: Product[];
+  pagination: Page<Product>;
   search: string;
   onSearch: (value: string) => void;
+  onPageChange: (page: number) => void;
   onExport: () => void;
   onAdd: () => void;
   onEdit: (product: Product) => void;
   onHistory: (product: Product) => void;
 }) {
-  const filtered = products.filter((product) =>
-    (product.name + " " + product.sku + " " + product.category)
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
   return (
     <>
       <div className="page-heading">
@@ -50,62 +50,108 @@ export function ProductsPage({
           <div className="search">
             <Search size={18} />
             <input
+              aria-label="Search products"
               placeholder="Search by name, SKU, or category"
               value={search}
               onChange={(e) => onSearch(e.target.value)}
             />
           </div>
-          <span className="count">{filtered.length} products</span>
+          <span className="count">{pagination.total} products</span>
         </div>
-        {filtered.length ? (
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>PRODUCT</th>
-                  <th>SKU</th>
-                  <th>CATEGORY</th>
-                  <th>PRICE</th>
-                  <th>IN STOCK</th>
-                  <th>STATUS</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <div className="table-product">
-                        <span className="product-icon">
-                          <Package size={17} />
-                        </span>
-                        <strong>{p.name}</strong>
-                      </div>
-                    </td>
-                    <td>{p.sku}</td>
-                    <td>{p.category || "—"}</td>
-                    <td>{fmt(p.price_minor, me.currency)}</td>
-                    <td>
+        {products.length ? (
+          <>
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>PRODUCT</th>
+                    <th>SKU</th>
+                    <th>CATEGORY</th>
+                    <th>PRICE</th>
+                    <th>IN STOCK</th>
+                    <th>STATUS</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <div className="table-product">
+                          <span className="product-icon">
+                            <Package size={17} />
+                          </span>
+                          <strong>{p.name}</strong>
+                        </div>
+                      </td>
+                      <td>{p.sku}</td>
+                      <td>{p.category || "—"}</td>
+                      <td>{fmt(p.price_minor, me.currency)}</td>
+                      <td>
+                        <strong>{p.quantity}</strong>
+                      </td>
+                      <td>
+                        {p.quantity <= p.reorder_threshold ? (
+                          <span className="low-pill">Low stock</span>
+                        ) : (
+                          <span className="good-pill">In stock</span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="row-actions">
+                          <button onClick={() => onHistory(p)}>History</button>
+                          <button onClick={() => onEdit(p)}>Edit</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="mobile-cards">
+              {products.map((p) => (
+                <article className="mobile-record" key={p.id}>
+                  <div className="record-title">
+                    <span className="product-icon">
+                      <Package size={19} />
+                    </span>
+                    <div>
+                      <strong>{p.name}</strong>
+                      <small>
+                        {p.sku} · {p.category || "Uncategorized"}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="record-details">
+                    <div>
+                      <small>Price</small>
+                      <strong>{fmt(p.price_minor, me.currency)}</strong>
+                    </div>
+                    <div>
+                      <small>Available</small>
                       <strong>{p.quantity}</strong>
-                    </td>
-                    <td>
+                    </div>
+                    <div>
                       {p.quantity <= p.reorder_threshold ? (
                         <span className="low-pill">Low stock</span>
                       ) : (
                         <span className="good-pill">In stock</span>
                       )}
-                    </td>
-                    <td>
-                      <div className="row-actions">
-                        <button onClick={() => onHistory(p)}>History</button>
-                        <button onClick={() => onEdit(p)}>Edit</button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                  </div>
+                  <div className="record-actions">
+                    <button className="secondary" onClick={() => onHistory(p)}>
+                      Stock history
+                    </button>
+                    <button className="secondary" onClick={() => onEdit(p)}>
+                      Edit product
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <Pagination result={pagination} onPageChange={onPageChange} />
+          </>
         ) : (
           <Empty
             icon={<Package />}

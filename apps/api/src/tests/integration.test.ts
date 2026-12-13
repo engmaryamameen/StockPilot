@@ -10,7 +10,12 @@ const port = 4100 + Math.floor(Math.random() * 1000);
 const base = `http://127.0.0.1:${port}/api`;
 const server = spawn(process.execPath, ["--import", "tsx", "src/server.ts"], {
   cwd: process.cwd(),
-  env: { ...process.env, PORT: String(port) },
+  env: {
+    ...process.env,
+    PORT: String(port),
+    NODE_ENV: "test",
+    TEST_RUN_ID: randomUUID(),
+  },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let serverErrors = "";
@@ -121,13 +126,13 @@ async function draft(cookie: string, productId: string) {
 }
 
 async function quantity(cookie: string, productId: string) {
-  const result = await request<Product[]>(
+  const result = await request<{ items: Product[] }>(
     "/products?archived=true",
     "GET",
     undefined,
     cookie,
   );
-  return result.body.find((item) => item.id === productId)?.quantity;
+  return result.body.items.find((item) => item.id === productId)?.quantity;
 }
 
 test("only one simultaneous sale can take the last unit", async () => {
@@ -227,7 +232,14 @@ test("shop records are isolated and deactivated staff lose access", async () => 
   const secondShop = await owner();
   const item = await product(firstShop);
   assert.deepEqual(
-    (await request<Product[]>("/products", "GET", undefined, secondShop)).body,
+    (
+      await request<{ items: Product[] }>(
+        "/products",
+        "GET",
+        undefined,
+        secondShop,
+      )
+    ).body.items,
     [],
   );
   assert.equal(
@@ -295,4 +307,118 @@ test("SKU uniqueness is scoped to a shop", async () => {
     cookie,
   );
   assert.equal(duplicate.status, 409);
+});
+
+test("product and order lists return bounded pages with stable totals", async () => {
+  const cookie = await owner();
+  const items = await Promise.all([
+    product(cookie),
+    product(cookie),
+    product(cookie),
+  ]);
+  const first = await request<{
+    items: Product[];
+    total: number;
+    page: number;
+  }>("/products?page=1&pageSize=2", "GET", undefined, cookie);
+  const second = await request<{
+    items: Product[];
+    total: number;
+    page: number;
+  }>("/products?page=2&pageSize=2", "GET", undefined, cookie);
+  assert.equal(first.body.total, 3);
+  assert.equal(first.body.items.length, 2);
+  assert.equal(second.body.items.length, 1);
+  assert.equal(
+    new Set([...first.body.items, ...second.body.items].map((item) => item.id))
+      .size,
+    3,
+  );
+  await Promise.all(items.map((item) => draft(cookie, item.id)));
+  const orders = await request<{ items: Order[]; total: number }>(
+    "/orders?page=2&pageSize=2",
+    "GET",
+    undefined,
+    cookie,
+  );
+  assert.equal(orders.body.total, 3);
+  assert.equal(orders.body.items.length, 1);
+  assert.equal(
+    (await request("/products?pageSize=101", "GET", undefined, cookie)).status,
+    400,
+  );
+});
+
+test("login and registration attempts are limited per email", async () => {
+  const email = `limit-${randomUUID()}@example.test`;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    assert.equal(
+      (
+        await request("/auth/login", "POST", {
+          email,
+          password: "wrong-password",
+        })
+      ).status,
+      401,
+    );
+  }
+  const loginBlocked = await request("/auth/login", "POST", {
+    email,
+    password: "wrong-password",
+  });
+  assert.equal(loginBlocked.status, 429);
+  for (let attempt = 0; attempt < 3; attempt++) {
+    assert.equal(
+      (
+        await request("/auth/register", "POST", {
+          email,
+          name: "Test",
+          shopName: "Shop",
+          password: "short",
+          currency: "PKR",
+        })
+      ).status,
+      400,
+    );
+  }
+  assert.equal(
+    (
+      await request("/auth/register", "POST", {
+        email,
+        name: "Test",
+        shopName: "Shop",
+        password: "short",
+        currency: "PKR",
+      })
+    ).status,
+    429,
+  );
+});
+
+test("shops can use supported currencies beyond the original defaults", async () => {
+  for (const currency of ["JPY", "KWD"]) {
+    const registered = await request("/auth/register", "POST", {
+      name: "Owner",
+      shopName: `${currency} Shop`,
+      email: `currency-${randomUUID()}@example.test`,
+      password: "safe-password-123",
+      currency,
+    });
+    assert.equal(registered.status, 201);
+    const me = await request<{ currency: string }>(
+      "/me",
+      "GET",
+      undefined,
+      registered.cookie,
+    );
+    assert.equal(me.body.currency, currency);
+  }
+  const unsupported = await request("/auth/register", "POST", {
+    name: "Owner",
+    shopName: "Invalid Shop",
+    email: `currency-${randomUUID()}@example.test`,
+    password: "safe-password-123",
+    currency: "ZZZ",
+  });
+  assert.equal(unsupported.status, 400);
 });

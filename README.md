@@ -29,6 +29,7 @@ npm test
 ```
 
 The test suite needs PostgreSQL and the `DATABASE_URL` from `.env`. It creates isolated test shops and verifies competing sales, repeated completion and cancellation, and shop access. Do not point tests at a production database.
+Pull requests run formatting, type checks, a production build, and integration tests against PostgreSQL in GitHub Actions. Changes should be made on a branch from `main` and reviewed in a pull request before merging.
 
 ## Architecture
 
@@ -66,9 +67,11 @@ All request and response bodies are JSON unless otherwise noted. Error responses
 
 For `POST /api/products`, send `name`, `sku`, `category`, `priceMinor`, `costMinor`, `reorderThreshold`, and optional `barcode`. For `POST /api/stock`, send `productId`, `kind`, `quantity`, `reason`, and `direction` for a correction. For `POST /api/orders`, send `customerName` and `items: [{productId, quantity}]`.
 
+`GET /api/products` and `GET /api/orders` accept `page` (starting at 1) and `pageSize` (1–100, default 20). They return `{ items, total, page, pageSize }`. Products also accept `search` and `archived=true`. Authentication endpoints return HTTP 429 with `Retry-After` after repeated attempts.
+
 ## Demo path
 
-1. Register an owner and a shop with PKR or USD.
+1. Register an owner and a shop with any currency in the searchable currency list. Prices are stored in that currency's smallest standard unit.
 2. Add a product, then use **Record stock** to receive a quantity with a supplier note.
 3. Create a draft order with one or more items and complete it. Note its reference.
 4. Open the product history. The sale shows the order reference, actor, reason, date, and delta.

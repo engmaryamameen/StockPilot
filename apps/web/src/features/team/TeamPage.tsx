@@ -61,6 +61,38 @@ export function TeamPage({
             </tbody>
           </table>
         </div>
+        <div className="mobile-cards">
+          {staff.map((member) => (
+            <article className="mobile-record" key={member.id}>
+              <div className="record-head">
+                <strong>{member.name}</strong>
+                <span className={member.active ? "good-pill" : "neutral-pill"}>
+                  {member.active ? "Active" : "Inactive"}
+                </span>
+              </div>
+              <div className="record-details">
+                <div>
+                  <small>Email</small>
+                  <strong>{member.email}</strong>
+                </div>
+                <div>
+                  <small>Role</small>
+                  <strong className="capitalize">{member.role}</strong>
+                </div>
+              </div>
+              {member.role === "staff" && (
+                <div className="record-actions">
+                  <button
+                    className="secondary"
+                    onClick={() => onToggle(member)}
+                  >
+                    {member.active ? "Deactivate" : "Reactivate"}
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
       </div>
     </>
   );
