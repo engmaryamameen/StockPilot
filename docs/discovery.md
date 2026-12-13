@@ -2,6 +2,10 @@
 
 Initial audience: a general small shop. This is a provisional choice from the project brief; no owner or staff interviews have been supplied yet.
 
+## Audience hypothesis
+
+The first audience is an owner of a single small retail shop who needs to know what is available, what to reorder, and why a count changed. Staff are a second audience for receiving stock and handling orders with limited permissions. [Square's small-business inventory guide](https://squareup.com/us/en/the-bottom-line/operating-your-business/how-to-do-effective-inventory-management-for-small-business) describes item tracking and low-stock alerts as everyday merchant workflows; its [inventory alert guidance](https://squareup.com/help/us/en/article/8333-create-inventory-alerts) also ties thresholds to avoiding stockouts and overstocking. These sources support the problem area, not a claim that StockPilot fits a particular shop. Interviews below must validate the language, workflow, and scope.
+
 ## Interview checklist
 
 Interview at least two shop owners or staff. Ask each to demonstrate how they receive stock, sell an item, count inventory, handle returns and damage, identify a shortage, and trace a discrepancy. Record the steps, tools, terminology, and points of confusion. Use fictional products and customers in recordings and development data. Then choose one shop type and adjust the screens and data fields to match the observed workflow.
