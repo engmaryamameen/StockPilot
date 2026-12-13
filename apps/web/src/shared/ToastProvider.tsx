@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Check, CircleAlert, X } from "lucide-react";
+import { Check, CircleAlert } from "lucide-react";
 import "../styles/toasts.css";
 
 type Toast = { id: number; message: string; tone: "success" | "error" };
@@ -47,6 +47,7 @@ function ToastMessage({
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const [closing, setClosing] = useState(false);
+  const remaining = useRef(6000);
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", update);
@@ -55,8 +56,15 @@ function ToastMessage({
   useEffect(() => {
     if (hovered || focused || hidden || closing || toast.tone === "error")
       return;
-    const timer = window.setTimeout(() => setClosing(true), 6000);
-    return () => window.clearTimeout(timer);
+    const startedAt = performance.now();
+    const timer = window.setTimeout(() => setClosing(true), remaining.current);
+    return () => {
+      remaining.current = Math.max(
+        0,
+        remaining.current - (performance.now() - startedAt),
+      );
+      window.clearTimeout(timer);
+    };
   }, [hovered, focused, hidden, closing, toast.tone]);
   useEffect(() => {
     if (!closing) return;
@@ -67,6 +75,7 @@ function ToastMessage({
     <div
       className={`toast toast-${toast.tone}`}
       data-state={closing ? "closing" : "open"}
+      data-paused={hovered || focused || hidden ? "true" : "false"}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocused(true)}
@@ -95,7 +104,7 @@ function ToastMessage({
         aria-label={`Dismiss notification: ${toast.message}`}
         onClick={() => setClosing(true)}
       >
-        <X size={18} />
+        <span className="toast-close-mark" aria-hidden="true" />
       </button>
     </div>
   );
