@@ -354,7 +354,8 @@
   margin-bottom: 6px;
 }
 .products-heading p {
-  margin-top: 5px;
+  margin-top: 0px;
+  font-size: 13px;
 }
 .products-title {
   display: flex;

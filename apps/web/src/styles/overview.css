@@ -16,7 +16,8 @@
   letter-spacing: -1.15px;
 }
 .dashboard-overview .page-heading p {
-  margin-top: 6px;
+  margin-top: 0px;
+  font-size: 13px;
 }
 .dashboard-overview .range {
   justify-content: flex-end;
