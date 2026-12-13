@@ -2,6 +2,14 @@
 
 StockPilot has no hosted demo yet. These steps prepare a deployment without assuming a particular hosting provider.
 
+## Vercel for a portfolio demo
+
+Vercel's free Hobby plan can host a personal, non-commercial demo, but this repository is **not a one-click Vercel deployment**. The Vite web app can be served as static output. The Express API must run as a Vercel Function, with the web app's `/api/*` requests routed to it. Keep the web and API on one public origin so the current session cookie behavior is preserved.
+
+PostgreSQL is a separate persistent service; Vercel no longer provides its own Postgres product for new projects. Choose a Marketplace or external provider with a connection pool appropriate for serverless functions. Run migrations once as a release step, never on each function invocation. Configure the API secrets and an SMTP sender before enabling registration and invitations on a public site. Check the database and mail provider's own free-tier limits separately.
+
+Vercel's [Hobby terms](https://vercel.com/docs/plans/hobby) limit that plan to personal, non-commercial use. A real shop operating its business on StockPilot would need hosting terms that permit commercial use. See Vercel's [Express deployment guide](https://vercel.com/docs/frameworks/backend/express) and [Postgres options](https://vercel.com/docs/postgres) for the current platform requirements.
+
 ## Required services
 
 - PostgreSQL 16 with a persistent volume and backups.
