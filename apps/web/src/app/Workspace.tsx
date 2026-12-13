@@ -71,6 +71,7 @@ export function Workspace({
     dashboard,
     stockMovements,
     staff,
+    invitations,
     loading,
     productsPending,
     ordersPending,
@@ -257,13 +258,13 @@ export function Workspace({
             onComplete={(order) =>
               run(
                 () => api(`/orders/${order.id}/complete`, { method: "POST" }),
-                `Order ${order.reference} completed`,
+                `Order ${order.reference} completed.`,
               )
             }
             onCancel={(order) =>
               run(
                 () => api(`/orders/${order.id}/cancel`, { method: "POST" }),
-                `Order ${order.reference} cancelled`,
+                `Order ${order.reference} cancelled.`,
               )
             }
           />
@@ -271,6 +272,7 @@ export function Workspace({
         {!loading && tab === "team" && me.role === "owner" && (
           <TeamPage
             staff={staff}
+            invitations={invitations}
             onInvite={() => setDialog("invite")}
             onToggle={(member) =>
               run(
@@ -280,7 +282,9 @@ export function Workspace({
                     { active: !member.active },
                     "PATCH",
                   ),
-                member.active ? "Access removed" : "Access restored",
+                member.active
+                  ? `${member.name} can no longer access this shop.`
+                  : `${member.name} can access this shop again.`,
               )
             }
             onPermissions={async (
@@ -290,7 +294,7 @@ export function Workspace({
               try {
                 await send(`/staff/${member.id}`, { permissions }, "PATCH");
                 await refresh(true);
-                notify(`Permissions updated for ${member.name}`);
+                notify(`${member.name}’s permissions were saved.`);
                 return true;
               } catch (cause) {
                 handleError(cause);

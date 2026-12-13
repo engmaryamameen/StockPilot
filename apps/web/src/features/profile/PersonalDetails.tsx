@@ -22,7 +22,7 @@ export function PersonalDetails({
     event.preventDefault();
     void run(
       () => send<Profile>("/profile", { name }, "PATCH"),
-      "Your name was updated.",
+      "Name saved.",
       onUpdated,
     );
   }

@@ -23,7 +23,7 @@ export function SecuritySettings({ email }: { email: string }) {
       (result) =>
         result.developmentCode
           ? "Local verification code is ready."
-          : "Verification code sent. Check your email.",
+          : `Verification code sent to ${email}.`,
       (result) => {
         setPending(true);
         if (result.developmentCode) setCode(result.developmentCode);

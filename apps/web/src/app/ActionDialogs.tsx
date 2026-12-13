@@ -68,7 +68,9 @@ export function ActionDialogs({
                       value,
                       selected ? "PATCH" : "POST",
                     ),
-                  selected ? "Product updated" : "Product added",
+                  selected
+                    ? `${value.name} updated.`
+                    : `${value.name} added to your catalog.`,
                 )
               }
               onArchive={
@@ -79,7 +81,7 @@ export function ActionDialogs({
                           api(`/products/${selected.id}/archive`, {
                             method: "POST",
                           }),
-                        "Product archived",
+                        `${selected.name} archived.`,
                       )
                   : undefined
               }
@@ -88,7 +90,7 @@ export function ActionDialogs({
             <StockForm
               products={products}
               onSave={(value) =>
-                run(() => send("/stock", value), "Stock change recorded")
+                run(() => send("/stock", value), "Stock change recorded.")
               }
             />
           ) : kind === "order" ? (
@@ -96,7 +98,7 @@ export function ActionDialogs({
               products={products}
               currency={me.currency}
               onSave={(value) =>
-                run(() => send("/orders", value), "Draft order created")
+                run(() => send("/orders", value), "Draft order ready.")
               }
             />
           ) : (
@@ -114,8 +116,8 @@ export function ActionDialogs({
                   },
                   (result) =>
                     (result as { emailSent: boolean }).emailSent
-                      ? "Invitation email sent"
-                      : "Invite link copied to clipboard",
+                      ? `Invitation sent to ${value.email}.`
+                      : "Invite link copied. Share it with your teammate.",
                 )
               }
             />

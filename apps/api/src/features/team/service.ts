@@ -27,6 +27,14 @@ export async function listStaff(shopId: string) {
   return result.rows;
 }
 
+export async function listPendingInvitations(shopId: string) {
+  const result = await pool.query(
+    "SELECT id,email,created_at,expires_at FROM invitations WHERE shop_id=$1 AND accepted_at IS NULL AND expires_at>now() ORDER BY created_at DESC",
+    [shopId],
+  );
+  return result.rows;
+}
+
 export async function createInvitation(
   actor: Actor,
   input: z.infer<typeof invitationInput>,

@@ -5,6 +5,7 @@ import { acceptInput, accessInput, invitationInput } from "./schema.js";
 import {
   acceptInvitation,
   createInvitation,
+  listPendingInvitations,
   listStaff,
   setStaffAccess,
 } from "./service.js";
@@ -15,6 +16,12 @@ router.get(
   "/api/staff",
   asyncRoute(async (request, response) => {
     response.json(await listStaff(owner(request).shopId));
+  }),
+);
+router.get(
+  "/api/invitations",
+  asyncRoute(async (request, response) => {
+    response.json(await listPendingInvitations(owner(request).shopId));
   }),
 );
 router.post(

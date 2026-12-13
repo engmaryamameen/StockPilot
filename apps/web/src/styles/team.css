@@ -1,0 +1,123 @@
+.team-pending {
+  margin-top: 22px;
+  padding: 22px 26px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.team-pending-heading,
+.team-invitation,
+.team-invitation-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.team-pending-heading h2 {
+  margin: 0;
+  font: 800 19px var(--font-display);
+}
+.team-pending-heading p,
+.team-pending-empty {
+  margin: 5px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.team-pending-count {
+  color: var(--color-brand);
+  font-weight: 750;
+}
+.team-invitation-list {
+  margin-top: 20px;
+}
+.team-invitation {
+  padding: 15px 0;
+  border-top: 1px solid var(--color-line);
+}
+.team-invitation-person {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.team-invitation-person strong {
+  overflow-wrap: anywhere;
+}
+.team-invitation-person span,
+.team-invitation-meta {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.team-invitation-meta {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.team-pending-status {
+  color: var(--color-brand);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.team-pending-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 20px 0 2px;
+  border-top: 1px solid var(--color-line);
+}
+.team-pending-empty-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--color-brand-soft);
+  color: var(--color-brand);
+}
+.team-pending-empty strong {
+  color: var(--color-ink);
+  font: 800 16px var(--font-display);
+}
+.team-pending-empty p {
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
+.team-pending-empty button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 5px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  cursor: pointer;
+  font: 700 14px var(--font-display);
+  transition: color var(--motion-fast) ease;
+}
+.team-pending-empty button:hover {
+  color: var(--color-ink);
+}
+@media (max-width: 700px) {
+  .team-pending {
+    padding: 20px;
+  }
+  .team-invitation {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .team-invitation-meta {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .team-pending-empty {
+    flex-wrap: wrap;
+  }
+  .team-pending-empty > div {
+    flex: 1 1 160px;
+  }
+  .team-pending-empty button {
+    margin-left: 60px;
+  }
+}

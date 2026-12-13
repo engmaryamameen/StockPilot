@@ -28,7 +28,7 @@ export function ProductForm({
 }: {
   product: Product | null;
   currency: string;
-  onSave: (v: unknown) => void;
+  onSave: (v: { name: string; [key: string]: unknown }) => void;
   onArchive?: () => void;
 }) {
   const [v, setV] = useState({
