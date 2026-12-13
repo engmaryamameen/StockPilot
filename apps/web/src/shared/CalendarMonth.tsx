@@ -104,17 +104,17 @@ export function CalendarMonth({
       <div className="calendar-days">
         {days.map((day) => {
           const value = dateKey(day);
-          const selected = value === start || value === end;
-          const inRange = Boolean(
-            lower && upper && value >= lower && value <= upper && !selected,
-          );
           const outside = day.getMonth() !== month.getMonth();
+          const selected = !outside && (value === start || value === end);
+          const inRange = Boolean(
+            !outside && lower && upper && value > lower && value < upper,
+          );
           return (
             <button
               key={value}
               type="button"
               className={`calendar-day${selected ? " is-selected" : ""}${inRange ? " in-range" : ""}${outside ? " is-outside" : ""}`}
-              disabled={value > today}
+              disabled={outside || value > today}
               aria-label={day.toLocaleDateString(undefined, {
                 dateStyle: "full",
               })}
