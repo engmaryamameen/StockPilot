@@ -14,11 +14,11 @@ npm run db:migrate -w @stockpilot/api
 npm run dev
 ```
 
-Open http://localhost:5173. Create a shop and owner account. The API runs at http://localhost:4000 and Vite proxies `/api` to it. Add products, receive stock, create an order, and complete it. To invite staff, open **Team**, enter their email, and share the copied invite link. No email is sent by the app.
+Open http://localhost:5173. Create a shop and owner account. The API runs at http://localhost:4000 and Vite proxies `/api` to it. Add products, receive stock, create an order, and complete it. To invite staff, open **Team** and enter their email. With `MAIL_PROVIDER=smtp` and the SMTP settings in `.env`, StockPilot sends a branded invitation email. With `MAIL_PROVIDER=link`, it copies a link for local sharing.
 
 Optional fictional sample data: `npm run db:seed -w @stockpilot/api`, then sign in as `demo@stockpilot.local` with `demo-password-123`. The seed refuses to run with `NODE_ENV=production`.
 
-For a production deployment, serve the built web assets from a static host with `/api` reverse proxied to the API. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 characters, `WEB_ORIGIN`, `PORT`, and `NODE_ENV=production`. Use HTTPS so the session cookie is secure. Run the migration before starting the API. This repository does not include hosted infrastructure or a live demo link yet.
+For a production deployment, serve the built web assets from a static host with `/api` reverse proxied to the API. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 characters, the public HTTPS `WEB_ORIGIN`, `PORT`, `NODE_ENV=production`, `MAIL_PROVIDER=smtp`, `MAIL_FROM_ADDRESS`, and the `SMTP_*` settings. Use HTTPS so the session cookie is secure. Run the migration before starting the API. This repository does not include hosted infrastructure or a live demo link yet.
 
 ## Checks
 

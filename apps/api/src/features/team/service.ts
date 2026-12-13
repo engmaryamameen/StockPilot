@@ -5,7 +5,8 @@ import { pool, transaction } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
 import { env } from "../../shared/config.js";
 import type { Actor } from "../../shared/session.js";
-import { sendInvitationEmail } from "../../shared/mail.js";
+import { sendMail } from "../../shared/mail.js";
+import { invitationEmail } from "./invitationEmail.js";
 import { acceptInput } from "./schema.js";
 
 type AcceptInput = z.infer<typeof acceptInput>;
@@ -32,11 +33,10 @@ export async function createInvitation(
   );
   const inviteUrl = `${env.webOrigin}/?invite=${token}`;
   try {
-    const emailSent = await sendInvitationEmail(
-      email,
-      actor.shopName,
-      inviteUrl,
-    );
+    const emailSent = await sendMail({
+      to: email,
+      ...invitationEmail(actor.shopName, inviteUrl),
+    });
     return { inviteUrl, emailSent };
   } catch {
     await pool.query("DELETE FROM invitations WHERE id=$1", [
