@@ -1,8 +1,8 @@
 import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
-import type { Movement } from "../../api/types";
-import { date } from "../../shared/format";
+import type { Movement } from "../api/types";
+import { date } from "./format";
 
-export function ActivityPreview({ movements }: { movements: Movement[] }) {
+export function MovementPreview({ movements }: { movements: Movement[] }) {
   return (
     <div className="activity-preview">
       <div className="activity-columns" aria-hidden="true">

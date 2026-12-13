@@ -17,7 +17,7 @@ import {
   SalesTrendChart,
   StockFlowChart,
 } from "./DashboardCharts";
-import { ActivityPreview } from "./ActivityPreview";
+import { MovementPreview } from "../../shared/MovementPreview";
 
 function ListSkeleton() {
   return (
@@ -261,7 +261,7 @@ export function OverviewPage({
         {!dashboard ? (
           <ListSkeleton />
         ) : dashboard.recentMovements.length ? (
-          <ActivityPreview movements={dashboard.recentMovements} />
+          <MovementPreview movements={dashboard.recentMovements} />
         ) : (
           <Empty
             icon={<History />}

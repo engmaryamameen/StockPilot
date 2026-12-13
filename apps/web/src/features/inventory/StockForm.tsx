@@ -18,6 +18,7 @@ export function StockForm({
     [reason, setReason] = useState("");
   return (
     <form
+      className="stock-change-form"
       onSubmit={(e) => {
         e.preventDefault();
         onSave({
