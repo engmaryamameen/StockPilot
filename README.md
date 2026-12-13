@@ -18,7 +18,7 @@ Open http://localhost:5173. Create a shop and owner account. The API runs at htt
 
 Optional fictional sample data: `npm run db:seed -w @stockpilot/api`, then sign in as `demo@stockpilot.local` with `demo-password-123`. The seed refuses to run with `NODE_ENV=production`.
 
-For a production deployment, serve the built web assets from a static host with `/api` reverse proxied to the API. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 characters, the public HTTPS `WEB_ORIGIN`, `PORT`, `NODE_ENV=production`, `MAIL_PROVIDER=smtp`, `MAIL_FROM_ADDRESS`, and the `SMTP_*` settings. Use HTTPS so the session cookie is secure. Run the migration before starting the API. This repository does not include hosted infrastructure or a live demo link yet.
+For a production deployment, serve the built web assets from a static host with `/api` reverse proxied to the API. Set `DATABASE_URL`, a random `JWT_SECRET` of at least 32 characters, the public HTTPS `WEB_ORIGIN`, `PORT`, `NODE_ENV=production`, `MAIL_PROVIDER=smtp`, `MAIL_FROM_ADDRESS`, and the `SMTP_*` settings. Use HTTPS so the session cookie is secure. Run the compiled migration before starting the API. See the [deployment handoff](docs/deployment.md). This repository does not include hosted infrastructure or a live demo link yet.
 
 ## Checks
 
@@ -42,6 +42,8 @@ The web app uses cookie based sessions. The API reloads active shop membership a
 The API and web app are organized by feature. API routes handle HTTP, schemas validate input, and services own database queries and business rules. The web app separates pages, forms, API types, shared UI, and the workspace shell. See [architecture](docs/architecture.md) for the boundaries and tradeoffs.
 
 Stock is the sum of immutable `inventory_movements`; there is no editable quantity column. The API locks product rows while recording a movement or completing an order. Order completion and cancellation lock the order row and write movements within one database transaction. A retry sees the final order state and does not write movements again. This also ensures only one of two competing sales for the last item succeeds.
+
+The dashboard defaults to the viewer's local last 30 days. Its date range and chart buckets use the same time zone as the browser, so a sale near midnight appears on the expected local day. API clients that omit `timeZone` use UTC.
 
 ## API outline
 

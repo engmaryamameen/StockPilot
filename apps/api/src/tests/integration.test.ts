@@ -4,6 +4,7 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import pg from "pg";
 
 config({ path: fileURLToPath(new URL("../../../../.env", import.meta.url)) });
 const port = 4100 + Math.floor(Math.random() * 1000);
@@ -224,7 +225,7 @@ test("product details and opening stock persist without bypassing the ledger", a
   );
 });
 
-test("dashboard charts reconcile with sales and stock totals and isolate shops", async () => {
+test("dashboard charts reconcile across shops and local time zones", async () => {
   const firstShop = await owner();
   const secondShop = await owner();
   const item = await product(firstShop);
@@ -329,6 +330,70 @@ test("dashboard charts reconcile with sales and stock totals and isolate shops",
     cancelled: 0,
   });
   assert.equal(second.body.trend[0].received_units, 0);
+
+  const database = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  try {
+    const instant = "2026-12-13T22:00:00Z";
+    await database.query(
+      "UPDATE orders SET created_at=$2, completed_at=$2 WHERE id=$1",
+      [completed, instant],
+    );
+    await database.query(
+      "UPDATE inventory_movements SET created_at=$2 WHERE product_id=$1",
+      [item.id, instant],
+    );
+  } finally {
+    await database.end();
+  }
+
+  type Summary = {
+    summary: {
+      sales_minor: string;
+      completed_orders: number;
+      stock_change: number;
+    };
+    trend: {
+      sales_minor: string;
+      received_units: number;
+      removed_units: number;
+    }[];
+  };
+  const local = await request<Summary>(
+    "/dashboard?from=2026-12-14&to=2026-12-14&timeZone=Asia/Karachi",
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(local.status, 200);
+  assert.equal(local.body.summary.sales_minor, "1250");
+  assert.equal(local.body.summary.completed_orders, 1);
+  assert.equal(local.body.summary.stock_change, 2);
+  assert.equal(local.body.trend[0].sales_minor, "1250");
+  assert.equal(local.body.trend[0].received_units, 3);
+  assert.equal(local.body.trend[0].removed_units, 1);
+
+  const utc = await request<Summary>(
+    "/dashboard?from=2026-12-14&to=2026-12-14&timeZone=UTC",
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(utc.status, 200);
+  assert.equal(utc.body.summary.sales_minor, "0");
+  assert.equal(utc.body.summary.completed_orders, 0);
+  assert.equal(utc.body.summary.stock_change, 0);
+
+  assert.equal(
+    (
+      await request(
+        "/dashboard?from=2026-12-14&to=2026-12-14&timeZone=invalid-zone",
+        "GET",
+        undefined,
+        firstShop,
+      )
+    ).status,
+    400,
+  );
 });
 
 test("only one simultaneous sale can take the last unit", async () => {

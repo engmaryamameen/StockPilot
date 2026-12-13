@@ -11,12 +11,15 @@ import type {
 } from "../api/types";
 import { can } from "../shared/permissions";
 
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
 type Snapshot = {
   shopId: string;
   role: Me["role"];
   permissions: string;
   from: string;
   to: string;
+  timeZone: string;
   productPage: number;
   orderPage: number;
   productSearch: string;
@@ -101,9 +104,13 @@ export function useWorkspaceData(
                 ),
           !can(me, "dashboard.view")
             ? Promise.resolve(null)
-            : previous?.from === from && previous.to === to
+            : previous?.from === from &&
+                previous.to === to &&
+                previous.timeZone === timeZone
               ? Promise.resolve(previous.dashboard)
-              : api<Dashboard>(`/dashboard?from=${from}&to=${to}`),
+              : api<Dashboard>(
+                  `/dashboard?from=${from}&to=${to}&timeZone=${encodeURIComponent(timeZone)}`,
+                ),
           !can(me, "stock.view") || can(me, "dashboard.view")
             ? Promise.resolve([] as Movement[])
             : previous
@@ -122,6 +129,7 @@ export function useWorkspaceData(
             permissions: me.permissions.join(),
             from,
             to,
+            timeZone,
             productPage,
             orderPage,
             productSearch,

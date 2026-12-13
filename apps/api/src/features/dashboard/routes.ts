@@ -10,6 +10,18 @@ export const router = Router();
 const dateRange = z.object({
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
+  timeZone: z
+    .string()
+    .max(80)
+    .refine((value) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: value });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "Invalid time zone")
+    .optional(),
 });
 
 router.get(
@@ -25,6 +37,7 @@ router.get(
         requirePermission(actor(request), "dashboard.view").shopId,
         from,
         to,
+        dates.timeZone || "UTC",
       ),
     );
   }),

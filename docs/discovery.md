@@ -13,6 +13,10 @@ Interview at least two shop owners or staff. Ask each to demonstrate how they re
 
 ## Usability and deployment
 
+### Local engineering verification
+
+On December 14, 2026, an isolated local test shop was used to exercise registration, product creation with opening stock, a supplier receipt, an order draft and completion, product ledger reconciliation, invitation acceptance with restricted product-only access, persistence after refresh, and an owner permission update that appeared in the staff navigation after refresh. The dashboard's date range and totals were checked in the browser at local midnight. The layout was inspected at 390×844, 768×1024, and 1440×900. Automated API and web tests, type checks, formatting, and the production build passed. These are engineering checks, not observations from real shop users.
+
 | Item                                                  | Evidence |
 | ----------------------------------------------------- | -------- |
 | Two people test the five journeys on phone and laptop | Pending  |
