@@ -20,7 +20,7 @@ export function Stat({
   onViewAll?: () => void;
 }) {
   return (
-    <div className="stat card">
+    <div className={`stat card stat-surface-${color}`}>
       <div className={"stat-icon " + color}>{icon}</div>
       <div className="stat-label">{label}</div>
       <strong>{value}</strong>
