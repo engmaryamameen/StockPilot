@@ -21,7 +21,12 @@ router.post(
   authRateLimit("login"),
   asyncRoute(async (request, response) => {
     const session = await login(loginInput.parse(request.body));
-    setSessionCookie(response, session.userId, session.shopId);
+    setSessionCookie(
+      response,
+      session.userId,
+      session.shopId,
+      session.authVersion,
+    );
     response.json({ ok: true });
   }),
 );

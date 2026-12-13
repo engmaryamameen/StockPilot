@@ -6,7 +6,12 @@ import { loginInput, registerInput } from "./schema.js";
 
 type RegisterInput = z.infer<typeof registerInput>;
 type LoginInput = z.infer<typeof loginInput>;
-type Membership = { id: string; password_hash: string; shop_id: string };
+type Membership = {
+  id: string;
+  password_hash: string;
+  shop_id: string;
+  auth_version: number;
+};
 
 export async function registerOwner(input: RegisterInput) {
   const hash = await bcrypt.hash(input.password, 12);
@@ -29,7 +34,7 @@ export async function registerOwner(input: RegisterInput) {
 
 export async function login(input: LoginInput) {
   const result = await pool.query<Membership>(
-    "SELECT u.id,u.password_hash,m.shop_id FROM users u JOIN shop_memberships m ON m.user_id=u.id WHERE lower(u.email)=lower($1) AND m.active=true ORDER BY m.role DESC",
+    "SELECT u.id,u.password_hash,u.auth_version,m.shop_id FROM users u JOIN shop_memberships m ON m.user_id=u.id WHERE lower(u.email)=lower($1) AND m.active=true AND u.deactivated_at IS NULL ORDER BY m.role DESC",
     [input.email],
   );
   if (
@@ -43,5 +48,9 @@ export async function login(input: LoginInput) {
   );
   if (!membership)
     throw new HttpError(403, "You do not have access to that shop");
-  return { userId: membership.id, shopId: membership.shop_id };
+  return {
+    userId: membership.id,
+    shopId: membership.shop_id,
+    authVersion: membership.auth_version,
+  };
 }

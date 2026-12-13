@@ -66,7 +66,7 @@ export function WorkspaceShell({
     (item) => item.key !== "team" || me.role === "owner",
   );
   const activeLabel =
-    items.find((item) => item.key === activeTab)?.label ?? "Overview";
+    items.find((item) => item.key === activeTab)?.label ?? "Your profile";
   const navigate = (tab: Tab) => {
     onNavigate(tab);
     onMobileNavChange(false);
@@ -194,7 +194,11 @@ export function WorkspaceShell({
               >
                 {theme === "light" ? <Moon size={19} /> : <Sun size={19} />}
               </button>
-              <ProfileMenu me={me} onLogout={onLogout} />
+              <ProfileMenu
+                me={me}
+                onLogout={onLogout}
+                onProfile={() => navigate("profile")}
+              />
             </div>
           </header>
           <div className="content">{children}</div>

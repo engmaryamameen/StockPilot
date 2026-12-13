@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Search,
   SearchX,
+  UserRound,
   X,
 } from "lucide-react";
 import { api } from "../api/client";
@@ -43,6 +44,12 @@ const destinations = [
     label: "Team",
     hint: "Staff, people and invitations",
     icon: TeamIcon,
+  },
+  {
+    tab: "profile",
+    label: "Your profile",
+    hint: "Photo, personal details and account security",
+    icon: UserRound,
   },
 ] as const;
 
