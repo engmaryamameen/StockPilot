@@ -14,10 +14,14 @@ import { useWorkspaceData } from "./useWorkspaceData";
 import { WorkspaceShell } from "./WorkspaceShell";
 import { errorMessage } from "../shared/error";
 import { PageLoading } from "../shared/PageLoading";
+import { dateKey } from "../shared/CalendarMonth";
 
-const today = () => new Date().toISOString().slice(0, 10);
-const thirtyDaysAgo = () =>
-  new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
+const today = () => dateKey(new Date());
+const thirtyDaysAgo = () => {
+  const date = new Date();
+  date.setDate(date.getDate() - 29);
+  return dateKey(date);
+};
 
 export function Workspace({
   me,

@@ -1,16 +1,25 @@
 import { pool } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
 
-export async function getDashboard(shopId: string, from: string, to: string) {
+export async function getDashboard(
+  shopId: string,
+  from: string,
+  to: string,
+  timeZone: string,
+) {
   if (from > to)
     throw new HttpError(400, "Start date must come before end date");
   const day = 86_400_000;
   const start = Date.parse(`${from}T00:00:00Z`);
   const days = Math.round((Date.parse(`${to}T00:00:00Z`) - start) / day) + 1;
   const buckets = Math.min(days, 8);
-  const trendParams = [shopId, from, to, buckets, days];
+  const trendParams = [shopId, from, to, buckets, days, timeZone];
   const bucketFor = (column: string) =>
-    `LEAST($4::int - 1, FLOOR(((${column}::date - $2::date)::numeric * $4::numeric) / $5::numeric)::int)`;
+    `LEAST($4::int - 1, FLOOR(((((${column} AT TIME ZONE $6)::date - $2::date)::numeric) * $4::numeric) / $5::numeric)::int)`;
+  const rangeStart = (zoneParameter: number) =>
+    `($2::date::timestamp AT TIME ZONE $${zoneParameter}::text)`;
+  const rangeEnd = (zoneParameter: number) =>
+    `(($3::date + 1)::timestamp AT TIME ZONE $${zoneParameter}::text)`;
   const [
     lowStock,
     recentOrders,
@@ -40,10 +49,10 @@ export async function getDashboard(shopId: string, from: string, to: string) {
     ),
     pool.query(
       `SELECT
-       (SELECT COALESCE(SUM(i.quantity*i.unit_price_minor),0)::bigint FROM orders o JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id WHERE o.shop_id=$1 AND o.status='completed' AND o.completed_at >= $2::date AND o.completed_at < ($3::date + interval '1 day')) AS sales_minor,
-       (SELECT COUNT(*)::int FROM orders WHERE shop_id=$1 AND status='completed' AND completed_at >= $2::date AND completed_at < ($3::date + interval '1 day')) AS completed_orders,
-       (SELECT COALESCE(SUM(delta),0)::int FROM inventory_movements WHERE shop_id=$1 AND created_at >= $2::date AND created_at < ($3::date + interval '1 day')) AS stock_change`,
-      [shopId, from, to],
+       (SELECT COALESCE(SUM(i.quantity*i.unit_price_minor),0)::bigint FROM orders o JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id WHERE o.shop_id=$1 AND o.status='completed' AND o.completed_at >= ${rangeStart(4)} AND o.completed_at < ${rangeEnd(4)}) AS sales_minor,
+       (SELECT COUNT(*)::int FROM orders WHERE shop_id=$1 AND status='completed' AND completed_at >= ${rangeStart(4)} AND completed_at < ${rangeEnd(4)}) AS completed_orders,
+       (SELECT COALESCE(SUM(delta),0)::int FROM inventory_movements WHERE shop_id=$1 AND created_at >= ${rangeStart(4)} AND created_at < ${rangeEnd(4)}) AS stock_change`,
+      [shopId, from, to, timeZone],
     ),
     pool.query<{
       bucket: number;
@@ -54,7 +63,7 @@ export async function getDashboard(shopId: string, from: string, to: string) {
          SELECT o.id,o.completed_at,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::bigint AS total_minor
          FROM orders o JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id
          WHERE o.shop_id=$1 AND o.status='completed'
-           AND o.completed_at >= $2::date AND o.completed_at < ($3::date + interval '1 day')
+           AND o.completed_at >= ${rangeStart(6)} AND o.completed_at < ${rangeEnd(6)}
          GROUP BY o.id
        )
        SELECT ${bucketFor("completed_at")} AS bucket,
@@ -64,9 +73,9 @@ export async function getDashboard(shopId: string, from: string, to: string) {
     ),
     pool.query<{ status: string; count: number }>(
       `SELECT status,COUNT(*)::int AS count FROM orders
-       WHERE shop_id=$1 AND created_at >= $2::date
-         AND created_at < ($3::date + interval '1 day') GROUP BY status`,
-      [shopId, from, to],
+       WHERE shop_id=$1 AND created_at >= ${rangeStart(4)}
+         AND created_at < ${rangeEnd(4)} GROUP BY status`,
+      [shopId, from, to, timeZone],
     ),
     pool.query<{
       bucket: number;
@@ -77,7 +86,7 @@ export async function getDashboard(shopId: string, from: string, to: string) {
               COALESCE(SUM(GREATEST(delta,0)),0)::int AS received_units,
               COALESCE(SUM(ABS(LEAST(delta,0))),0)::int AS removed_units
        FROM inventory_movements WHERE shop_id=$1
-         AND created_at >= $2::date AND created_at < ($3::date + interval '1 day')
+         AND created_at >= ${rangeStart(6)} AND created_at < ${rangeEnd(6)}
        GROUP BY bucket`,
       trendParams,
     ),
