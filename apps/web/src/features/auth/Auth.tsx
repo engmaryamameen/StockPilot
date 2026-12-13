@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { ArrowRight, Boxes, TrendingUp } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Me } from "../../api/types";
 import { api, send } from "../../api/client";
-import { Field } from "../../shared/ui";
+import { SelectControl } from "../../shared/SelectControl";
+import { currencyOptions } from "../../shared/currency";
 import { errorMessage } from "../../shared/error";
+import { AuthField } from "./AuthField";
 
 export function Auth({
   onSuccess,
@@ -22,12 +24,16 @@ export function Auth({
   const [shopName, setShopName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [currency, setCurrency] = useState<"PKR" | "USD">("PKR");
+  const [currency, setCurrency] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true);
     setError("");
+    if (mode === "register" && !currency) {
+      setError("Choose a currency for your shop.");
+      return;
+    }
+    setBusy(true);
     try {
       if (mode === "login") await send("/auth/login", { email, password });
       else if (mode === "register")
@@ -48,135 +54,151 @@ export function Auth({
     }
   };
   return (
-    <div className="auth-page">
-      <div className="auth-art">
-        <div className="auth-brand">
-          <div className="brand-icon">
-            <Boxes size={23} />
-          </div>{" "}
-          StockPilot
-        </div>
-        <div className="art-content">
-          <div className="art-badge">✳ BUILT FOR THE WAY SHOPS WORK</div>
-          <h1>
-            Know what’s on your shelves. <em>Always.</em>
-          </h1>
-          <p>Products, orders, and every stock change in one simple place.</p>
-          <div className="art-card">
-            <span className="art-card-icon">
-              <TrendingUp size={25} />
-            </span>
-            <div>
-              <strong>Clarity for every shift</strong>
-              <small>
-                See what sold, what changed, and what needs restocking.
-              </small>
-            </div>
+    <div className={`auth-page auth-page-${mode}`}>
+      <div className="auth-card">
+        <div className="auth-art">
+          <div className="auth-orbit" aria-hidden="true">
+            <svg
+              className="auth-symbol"
+              viewBox="0 0 400 400"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M285 92C251 54 173 57 145 108C118 157 151 183 204 173C256 163 280 194 257 241C233 289 164 304 120 274"
+                stroke="currentColor"
+                strokeWidth="54"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </div>
+          <div className="auth-streaks auth-streaks-left" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="auth-streaks auth-streaks-right" aria-hidden="true">
+            <i />
+            <i />
+          </div>
+          <div className="art-content">
+            <div className="art-badge">A CLEARER WAY TO RUN YOUR SHOP</div>
+            <h1>
+              Keep every shelf <em>in sight.</em>
+            </h1>
+            <p>
+              Products, orders, and stock changes together in one calm
+              workspace.
+            </p>
+          </div>
+          <div className="art-footer">
+            StockPilot · Built for everyday shop work
           </div>
         </div>
-        <div className="art-footer">A calmer way to run your shop.</div>
-      </div>
-      <div className="auth-panel">
-        <form className="auth-form" onSubmit={submit}>
-          <div className="mobile-auth-brand mobile-only">
-            <Boxes size={24} /> StockPilot
-          </div>
-          <div className="eyebrow">WELCOME TO STOCKPILOT</div>
-          <h2>
-            {mode === "login"
-              ? "Welcome back"
-              : mode === "register"
-                ? "Create your shop"
-                : "Join your team"}
-          </h2>
-          <p>
-            {mode === "login"
-              ? "Sign in to see what needs your attention."
-              : mode === "register"
-                ? "Start with a clear view of your inventory."
-                : "Set up your staff account to get started."}
-          </p>
-          {error && <div className="alert error">{error}</div>}
-          {mode !== "login" && (
-            <Field label="Your name">
-              <input
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Your full name"
-              />
-            </Field>
-          )}
-          {mode === "register" && (
-            <Field label="Shop name">
-              <input
-                required
-                value={shopName}
-                onChange={(e) => setShopName(e.target.value)}
-                placeholder="e.g. My Corner Shop"
-              />
-            </Field>
-          )}
-          {mode !== "invite" && (
-            <Field label="Email address">
-              <input
-                required
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-              />
-            </Field>
-          )}
-          <Field label="Password">
-            <input
-              required
-              type="password"
-              minLength={mode === "login" ? undefined : 8}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
-            />
-          </Field>
-          {mode === "register" && (
-            <Field label="Currency">
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as "PKR" | "USD")}
-              >
-                <option value="PKR">PKR — Pakistani rupee</option>
-                <option value="USD">USD — US dollar</option>
-              </select>
-            </Field>
-          )}
-          <button className="primary auth-submit" disabled={busy}>
-            {busy
-              ? "Please wait…"
-              : mode === "login"
-                ? "Sign in"
+        <div className="auth-panel">
+          <form className="auth-form" onSubmit={submit}>
+            <h2>
+              {mode === "login"
+                ? "Welcome back."
                 : mode === "register"
-                  ? "Create shop"
-                  : "Accept invite"}{" "}
-            <ArrowRight size={18} />
-          </button>
-          <div className="auth-toggle">
-            {mode === "login" ? (
-              <>
-                New to StockPilot?{" "}
-                <button type="button" onClick={() => setMode("register")}>
-                  Create a shop
-                </button>
-              </>
-            ) : (
-              <>
-                Already have an account?{" "}
-                <button type="button" onClick={() => setMode("login")}>
-                  Sign in
-                </button>
-              </>
+                  ? "Start your shop."
+                  : "Join your team."}
+            </h2>
+            <p>
+              {mode === "login"
+                ? "Sign in to see what needs your attention today."
+                : mode === "register"
+                  ? "Create an owner account and set up your workspace."
+                  : "Finish your staff account to access your shop."}
+            </p>
+            {error && (
+              <div className="alert error" role="alert">
+                {error}
+              </div>
             )}
-          </div>
-        </form>
+            {mode !== "login" && (
+              <AuthField
+                label="Your name"
+                value={name}
+                onChange={setName}
+                placeholder="Your full name"
+                autoComplete="name"
+              />
+            )}
+            {mode === "register" && (
+              <AuthField
+                label="Shop name"
+                value={shopName}
+                onChange={setShopName}
+                placeholder="Your shop name"
+                autoComplete="organization"
+              />
+            )}
+            {mode !== "invite" && (
+              <AuthField
+                label="Email address"
+                value={email}
+                onChange={setEmail}
+                placeholder="you@example.com"
+                type="email"
+                autoComplete="email"
+              />
+            )}
+            <AuthField
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              placeholder={
+                mode === "login"
+                  ? "Enter your password"
+                  : "At least 8 characters"
+              }
+              type="password"
+              autoComplete={
+                mode === "login" ? "current-password" : "new-password"
+              }
+              minLength={mode === "login" ? undefined : 8}
+            />
+            {mode === "register" && (
+              <SelectControl
+                label="Currency"
+                value={currency}
+                onChange={setCurrency}
+                options={currencyOptions}
+                searchable
+                required
+              />
+            )}
+            <button className="primary auth-submit" disabled={busy}>
+              {busy
+                ? "Please wait…"
+                : mode === "login"
+                  ? "Sign in"
+                  : mode === "register"
+                    ? "Create shop"
+                    : "Accept invite"}{" "}
+              <ArrowRight size={18} />
+            </button>
+            <div className="auth-toggle">
+              {mode === "login" ? (
+                <>
+                  New to StockPilot?{" "}
+                  <button type="button" onClick={() => setMode("register")}>
+                    Create a shop
+                  </button>
+                </>
+              ) : (
+                <>
+                  Already have an account?{" "}
+                  <button type="button" onClick={() => setMode("login")}>
+                    Sign in
+                  </button>
+                </>
+              )}
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

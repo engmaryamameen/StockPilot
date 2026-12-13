@@ -4,7 +4,7 @@ export type Me = {
   role: "owner" | "staff";
   name: string;
   shopName: string;
-  currency: "PKR" | "USD";
+  currency: string;
 };
 export type Product = {
   id: string;
@@ -17,6 +17,12 @@ export type Product = {
   barcode: string | null;
   quantity: number;
   archived_at: string | null;
+};
+export type Page<T> = {
+  items: T[];
+  total: number;
+  page: number;
+  pageSize: number;
 };
 export type Order = {
   id: string;

@@ -1,9 +1,11 @@
-export const fmt = (n: number | string, currency: "PKR" | "USD") =>
+import { fractionDigits } from "./currency";
+
+export const fmt = (n: number | string, currency: string) =>
   new Intl.NumberFormat("en", {
     style: "currency",
     currency,
-    maximumFractionDigits: 2,
-  }).format(Number(n) / 100);
+    currencyDisplay: "code",
+  }).format(Number(n) / 10 ** fractionDigits(currency));
 export const date = (v: string) =>
   new Date(v).toLocaleDateString(undefined, {
     month: "short",

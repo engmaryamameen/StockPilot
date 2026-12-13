@@ -6,6 +6,7 @@ import { HttpError } from "../../shared/http.js";
 import type { Actor } from "../../shared/session.js";
 import { availability, insertMovement } from "../inventory/service.js";
 import { orderInput } from "./schema.js";
+import { pageResult, type PageQuery } from "../../shared/pagination.js";
 
 type OrderInput = z.infer<typeof orderInput>;
 type OrderRow = {
@@ -21,12 +22,20 @@ type ProductRow = {
 };
 type ItemRow = { product_id: string; product_name: string; quantity: number };
 
-export async function listOrders(shopId: string) {
-  const result = await pool.query(
-    "SELECT o.*,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::int AS total_minor FROM orders o LEFT JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id WHERE o.shop_id=$1 GROUP BY o.id ORDER BY o.created_at DESC LIMIT 200",
-    [shopId],
-  );
-  return result.rows;
+export async function listOrders(shopId: string, page: PageQuery) {
+  const [count, result] = await Promise.all([
+    pool.query<{ total: number }>(
+      "SELECT count(*)::int AS total FROM orders WHERE shop_id=$1",
+      [shopId],
+    ),
+    pool.query(
+      `SELECT o.*,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::int AS total_minor
+       FROM orders o LEFT JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id
+       WHERE o.shop_id=$1 GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT $2 OFFSET $3`,
+      [shopId, page.pageSize, (page.page - 1) * page.pageSize],
+    ),
+  ]);
+  return pageResult(result.rows, count.rows[0].total, page);
 }
 
 export async function getOrder(shopId: string, id: string) {

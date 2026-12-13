@@ -52,6 +52,7 @@ export function ActionDialogs({
           {kind === "product" ? (
             <ProductForm
               product={selected}
+              currency={me.currency}
               onSave={(value) =>
                 run(
                   () =>

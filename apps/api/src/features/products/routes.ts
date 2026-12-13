@@ -2,6 +2,7 @@ import { Router } from "express";
 import { asyncRoute, uuid } from "../../shared/http.js";
 import { actor } from "../../shared/session.js";
 import { productInput } from "./schema.js";
+import { pageQuery } from "../../shared/pagination.js";
 import {
   archiveProduct,
   createProduct,
@@ -18,7 +19,12 @@ router.get(
     const shopId = actor(request).shopId;
     const search = String(request.query.search || "").slice(0, 100);
     response.json(
-      await listProducts(shopId, search, request.query.archived === "true"),
+      await listProducts(
+        shopId,
+        search,
+        request.query.archived === "true",
+        pageQuery.parse(request.query),
+      ),
     );
   }),
 );

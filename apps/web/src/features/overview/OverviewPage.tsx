@@ -13,6 +13,7 @@ import {
 import type { Dashboard, Me, Tab } from "../../api/types";
 import { date, fmt } from "../../shared/format";
 import { Empty, MovementRow, Stat, Status } from "../../shared/ui";
+import { DateRangeControl } from "../../shared/DateRangeControl";
 export function OverviewPage({
   me,
   dashboard,
@@ -53,19 +54,14 @@ export function OverviewPage({
         </button>
       </div>
       <div className="range">
-        <span>Showing</span>
-        <input
-          aria-label="Start date"
-          type="date"
-          value={from}
-          onChange={(e) => onFromChange(e.target.value)}
-        />
-        <span>to</span>
-        <input
-          aria-label="End date"
-          type="date"
-          value={to}
-          onChange={(e) => onToChange(e.target.value)}
+        <span>Reporting period</span>
+        <DateRangeControl
+          from={from}
+          to={to}
+          onChange={(start, end) => {
+            onFromChange(start);
+            onToChange(end);
+          }}
         />
       </div>
       <div className="stat-grid">

@@ -2,6 +2,7 @@ import type { z } from "zod";
 import { pool } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
 import { productInput } from "./schema.js";
+import { pageResult, type PageQuery } from "../../shared/pagination.js";
 
 type ProductInput = z.infer<typeof productInput>;
 
@@ -9,17 +10,26 @@ export async function listProducts(
   shopId: string,
   search: string,
   includeArchived: boolean,
+  page: PageQuery,
 ) {
-  const result = await pool.query(
-    `SELECT p.*,COALESCE(SUM(m.delta),0)::int AS quantity
+  const filter = `p.shop_id=$1 AND ($2::boolean OR p.archived_at IS NULL)
+       AND (p.name ILIKE $3 OR p.sku ILIKE $3 OR p.category ILIKE $3)`;
+  const params = [shopId, includeArchived, `%${search}%`];
+  const [count, result] = await Promise.all([
+    pool.query<{ total: number }>(
+      `SELECT count(*)::int AS total FROM products p WHERE ${filter}`,
+      params,
+    ),
+    pool.query(
+      `SELECT p.*,COALESCE(SUM(m.delta),0)::int AS quantity
      FROM products p
      LEFT JOIN inventory_movements m ON m.product_id=p.id AND m.shop_id=p.shop_id
-     WHERE p.shop_id=$1 AND ($2::boolean OR p.archived_at IS NULL)
-       AND (p.name ILIKE $3 OR p.sku ILIKE $3 OR p.category ILIKE $3)
-     GROUP BY p.id ORDER BY p.name LIMIT 500`,
-    [shopId, includeArchived, `%${search}%`],
-  );
-  return result.rows;
+     WHERE ${filter}
+     GROUP BY p.id ORDER BY p.name,p.id LIMIT $4 OFFSET $5`,
+      [...params, page.pageSize, (page.page - 1) * page.pageSize],
+    ),
+  ]);
+  return pageResult(result.rows, count.rows[0].total, page);
 }
 
 export async function createProduct(shopId: string, input: ProductInput) {

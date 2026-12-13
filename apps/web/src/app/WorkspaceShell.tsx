@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import {
   Boxes,
-  ChevronDown,
-  CircleHelp,
   LayoutDashboard,
-  LogOut,
   Menu,
   Package,
   ShoppingBag,
@@ -12,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import type { Me, Tab } from "../api/types";
+import { ProfileMenu } from "../shared/ProfileMenu";
 
 type Props = {
   me: Me;
@@ -75,7 +73,6 @@ export function WorkspaceShell({
               {me.role === "owner" ? "Owner workspace" : "Staff workspace"}
             </small>
           </div>
-          <ChevronDown size={16} />
         </div>
         <div className="nav-label">WORKSPACE</div>
         <nav aria-label="Workspace">
@@ -93,23 +90,6 @@ export function WorkspaceShell({
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="help">
-            <CircleHelp size={19} />
-            <div>
-              <strong>Need a hand?</strong>
-              <small>Check the setup guide</small>
-            </div>
-          </div>
-          <button className="profile" onClick={onLogout}>
-            <span className="profile-avatar">{me.name[0].toUpperCase()}</span>
-            <span>
-              <strong>{me.name}</strong>
-              <small>{me.role}</small>
-            </span>
-            <LogOut size={17} />
-          </button>
-        </div>
       </aside>
       {mobileNavOpen && (
         <div
@@ -140,7 +120,7 @@ export function WorkspaceShell({
                 day: "numeric",
               })}
             </span>
-            <span className="top-avatar">{me.name[0].toUpperCase()}</span>
+            <ProfileMenu me={me} onLogout={onLogout} />
           </div>
         </header>
         <div className="content">{children}</div>

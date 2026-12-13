@@ -2,6 +2,7 @@ import { Router } from "express";
 import { asyncRoute, uuid } from "../../shared/http.js";
 import { actor } from "../../shared/session.js";
 import { orderInput } from "./schema.js";
+import { pageQuery } from "../../shared/pagination.js";
 import {
   cancelOrder,
   completeOrder,
@@ -15,7 +16,9 @@ export const router = Router();
 router.get(
   "/api/orders",
   asyncRoute(async (request, response) => {
-    response.json(await listOrders(actor(request).shopId));
+    response.json(
+      await listOrders(actor(request).shopId, pageQuery.parse(request.query)),
+    );
   }),
 );
 router.get(

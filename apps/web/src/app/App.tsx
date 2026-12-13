@@ -12,6 +12,7 @@ import { ActionDialogs, type DialogKind } from "./ActionDialogs";
 import { useWorkspaceData } from "./useWorkspaceData";
 import { WorkspaceShell } from "./WorkspaceShell";
 import { errorMessage } from "../shared/error";
+import { PageLoading } from "../shared/PageLoading";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const thirtyDaysAgo = () =>
@@ -27,15 +28,20 @@ export function App() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [history, setHistory] = useState<Movement[] | null>(null);
   const [search, setSearch] = useState("");
+  const [productPage, setProductPage] = useState(1);
+  const [orderPage, setOrderPage] = useState(1);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [from, setFrom] = useState(thirtyDaysAgo);
   const [to, setTo] = useState(today);
-  const { products, orders, dashboard, staff, refresh } = useWorkspaceData(
-    me,
-    from,
-    to,
-    setError,
-  );
+  const {
+    products,
+    orders,
+    productOptions,
+    dashboard,
+    staff,
+    loading,
+    refresh,
+  } = useWorkspaceData(me, from, to, productPage, orderPage, search, setError);
 
   useEffect(() => {
     api<Me>("/me")
@@ -52,7 +58,7 @@ export function App() {
       setDialog(null);
       setSelected(null);
       setHistory(null);
-      await refresh();
+      await refresh(true);
     } catch (cause) {
       setError(errorMessage(cause));
     }
@@ -122,7 +128,8 @@ export function App() {
             </button>
           </div>
         )}
-        {tab === "overview" && (
+        {loading && <PageLoading />}
+        {!loading && tab === "overview" && (
           <OverviewPage
             me={me}
             dashboard={dashboard}
@@ -134,28 +141,35 @@ export function App() {
             onNewOrder={() => setDialog("order")}
           />
         )}
-        {tab === "products" && (
+        {!loading && tab === "products" && (
           <ProductsPage
             me={me}
-            products={products}
+            products={products.items}
+            pagination={products}
             search={search}
-            onSearch={setSearch}
+            onSearch={(value) => {
+              setSearch(value);
+              setProductPage(1);
+            }}
+            onPageChange={setProductPage}
             onExport={() => exportFile("products")}
             onAdd={() => openProduct(null)}
             onEdit={openProduct}
             onHistory={showHistory}
           />
         )}
-        {tab === "stock" && (
+        {!loading && tab === "stock" && (
           <StockPage
             dashboard={dashboard}
             onRecord={() => setDialog("stock")}
           />
         )}
-        {tab === "orders" && (
+        {!loading && tab === "orders" && (
           <OrdersPage
             me={me}
-            orders={orders}
+            orders={orders.items}
+            pagination={orders}
+            onPageChange={setOrderPage}
             onExport={() => exportFile("orders")}
             onNewOrder={() => setDialog("order")}
             onComplete={(order) =>
@@ -172,7 +186,7 @@ export function App() {
             }
           />
         )}
-        {tab === "team" && me.role === "owner" && (
+        {!loading && tab === "team" && me.role === "owner" && (
           <TeamPage
             staff={staff}
             onInvite={() => setDialog("invite")}
@@ -194,7 +208,7 @@ export function App() {
         kind={dialog}
         selected={selected}
         history={history}
-        products={products}
+        products={productOptions}
         me={me}
         error={error}
         onClose={() => {

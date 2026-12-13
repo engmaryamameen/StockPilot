@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Archive } from "lucide-react";
 import type { Product } from "../../api/types";
 import { Field } from "../../shared/ui";
+import { priceStep, toMajorInput, toMinor } from "../../shared/currency";
 
 const emptyProduct = {
   name: "",
@@ -15,10 +16,12 @@ const emptyProduct = {
 
 export function ProductForm({
   product,
+  currency,
   onSave,
   onArchive,
 }: {
   product: Product | null;
+  currency: string;
   onSave: (v: unknown) => void;
   onArchive?: () => void;
 }) {
@@ -29,8 +32,8 @@ export function ProductForm({
           name: product.name,
           sku: product.sku,
           category: product.category,
-          priceMinor: String(product.price_minor / 100),
-          costMinor: String(product.cost_minor / 100),
+          priceMinor: toMajorInput(product.price_minor, currency),
+          costMinor: toMajorInput(product.cost_minor, currency),
           reorderThreshold: String(product.reorder_threshold),
           barcode: product.barcode || "",
         }
@@ -45,8 +48,8 @@ export function ProductForm({
           name: v.name,
           sku: v.sku,
           category: v.category,
-          priceMinor: Math.round(Number(v.priceMinor) * 100),
-          costMinor: Math.round(Number(v.costMinor) * 100),
+          priceMinor: toMinor(v.priceMinor, currency),
+          costMinor: toMinor(v.costMinor, currency),
           reorderThreshold: Number(v.reorderThreshold),
           barcode: v.barcode || null,
         });
@@ -87,7 +90,7 @@ export function ProductForm({
             required
             type="number"
             min="0"
-            step="0.01"
+            step={priceStep(currency)}
             value={v.priceMinor}
             onChange={(e) => set("priceMinor", e.target.value)}
           />
@@ -97,7 +100,7 @@ export function ProductForm({
             required
             type="number"
             min="0"
-            step="0.01"
+            step={priceStep(currency)}
             value={v.costMinor}
             onChange={(e) => set("costMinor", e.target.value)}
           />

@@ -25,7 +25,7 @@ apps/web/src/
   api/                   Client and response types
   features/              Pages and forms by user task
   shared/                Small UI primitives and formatting
-  styles/                Base, shell, components, auth, responsive rules
+  styles/                Design tokens and responsive application rules
 ```
 
 ## Boundaries
@@ -34,6 +34,7 @@ apps/web/src/
 - **Services** own SQL and business rules. Inventory and order services share the movement insert helper, so every stock change produces the same ledger shape.
 - **Shared code** contains only cross feature concerns: database connection and transaction, session loading, HTTP error handling, CSV formatting. A feature schema stays with its feature.
 - **Web pages** receive data and semantic callbacks from `App`. Forms own local input state. The workspace hook fetches data; the app coordinates mutations and refreshes. This avoids a state framework for this first version.
+- **Shared controls** wrap accessible dialog, select, calendar, pagination, and loading behavior. Feature forms reuse those controls and keep task-specific state local.
 
 ## Decisions and tradeoffs
 
@@ -45,9 +46,10 @@ apps/web/src/
 
 - The session cookie is HTTP only, same site, and secure in production. Active membership is loaded from the database on every API request, so deactivation takes effect immediately.
 - Every shop query filters by `shop_id`. Orders, items, products, and movements also have shop scoped foreign keys where appropriate.
-- Product SKUs are unique within a shop. Order items snapshot product name, SKU, and price in integer minor units.
+- Product SKUs are unique within a shop. Order items snapshot product name, SKU, and price in integer minor units. Currency decimal places follow the runtime's ISO 4217 formatting data, including zero-decimal and three-decimal currencies.
 - Invite tokens are random, stored as hashes, expire after seven days, and can be accepted once.
+- Login and registration use database-backed, hashed IP and email attempt counters. Limits apply across API processes and stale counters are pruned. Deployment should pass the real client IP through a trusted proxy configuration; the app does not trust arbitrary forwarded headers.
 
 ## Verification
 
-The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation, and duplicate SKUs. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.
+The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation, duplicate SKUs, bounded list pages, authentication attempt limits, and registration with additional currencies. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.

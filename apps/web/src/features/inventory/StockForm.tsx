@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { Product } from "../../api/types";
 import { Field } from "../../shared/ui";
+import { SelectControl } from "../../shared/SelectControl";
+import { ProductSelect } from "../../shared/ProductSelect";
 
 export function StockForm({
   products,
@@ -9,7 +11,7 @@ export function StockForm({
   products: Product[];
   onSave: (v: unknown) => void;
 }) {
-  const [productId, setProductId] = useState(products[0]?.id || ""),
+  const [product, setProduct] = useState<Product | undefined>(products[0]),
     [kind, setKind] = useState("received"),
     [quantity, setQuantity] = useState("1"),
     [direction, setDirection] = useState("increase"),
@@ -19,7 +21,7 @@ export function StockForm({
       onSubmit={(e) => {
         e.preventDefault();
         onSave({
-          productId,
+          productId: product?.id,
           kind,
           quantity: Number(quantity),
           direction,
@@ -27,29 +29,25 @@ export function StockForm({
         });
       }}
     >
-      <Field label="Product">
-        <select
-          required
-          value={productId}
-          onChange={(e) => setProductId(e.target.value)}
-        >
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} · {p.quantity} in stock
-            </option>
-          ))}
-        </select>
-      </Field>
+      <ProductSelect
+        label="Product"
+        value={product}
+        products={products}
+        onChange={setProduct}
+      />
       <div className="form-grid">
-        <Field label="Change type">
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="received">Received from supplier</option>
-            <option value="sale">Direct sale</option>
-            <option value="return">Customer return</option>
-            <option value="damaged">Damaged item</option>
-            <option value="correction">Manual correction</option>
-          </select>
-        </Field>
+        <SelectControl
+          label="Change type"
+          value={kind}
+          onChange={setKind}
+          options={[
+            { value: "received", label: "Received from supplier" },
+            { value: "sale", label: "Direct sale" },
+            { value: "return", label: "Customer return" },
+            { value: "damaged", label: "Damaged item" },
+            { value: "correction", label: "Manual correction" },
+          ]}
+        />
         <Field label="Quantity">
           <input
             required
@@ -62,15 +60,15 @@ export function StockForm({
         </Field>
       </div>
       {kind === "correction" && (
-        <Field label="Direction">
-          <select
-            value={direction}
-            onChange={(e) => setDirection(e.target.value)}
-          >
-            <option value="increase">Increase</option>
-            <option value="decrease">Decrease</option>
-          </select>
-        </Field>
+        <SelectControl
+          label="Direction"
+          value={direction}
+          onChange={setDirection}
+          options={[
+            { value: "increase", label: "Increase" },
+            { value: "decrease", label: "Decrease" },
+          ]}
+        />
       )}
       <Field label="Reason or supplier note">
         <textarea

@@ -10,7 +10,7 @@ export type Actor = {
   role: "owner" | "staff";
   name: string;
   shopName: string;
-  currency: "PKR" | "USD";
+  currency: string;
 };
 
 export function actor(request: AuthenticatedRequest): Actor {
