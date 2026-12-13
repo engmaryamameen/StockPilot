@@ -31,10 +31,17 @@ export function ProductsPage({
 }) {
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading products-heading">
         <div>
           <div className="eyebrow">INVENTORY CATALOG</div>
-          <h1>Products</h1>
+          <div className="products-title">
+            <h1>Products</h1>
+            <span className="products-total" aria-live="polite">
+              {pending
+                ? "Searching…"
+                : `(${pagination.total} ${pagination.total === 1 ? "product" : "products"})`}
+            </span>
+          </div>
           <p>Keep your products and reorder levels up to date.</p>
         </div>
         <div className="heading-actions">
@@ -49,24 +56,18 @@ export function ProductsPage({
         </div>
       </div>
       <div className="card table-card">
-        <div className="toolbar product-results-toolbar">
-          <span className="count" aria-live="polite">
-            {pending ? (
-              "Searching products…"
-            ) : (
-              <>
-                {pagination.total}{" "}
-                {pagination.total === 1 ? "product" : "products"}
-                {search && <> matching “{search}”</>}
-              </>
+        {(search || pending) && (
+          <div className="toolbar product-results-toolbar">
+            <span className="count">
+              {pending ? "Searching products…" : `Results for “${search}”`}
+            </span>
+            {search && (
+              <button className="text-button" onClick={onClearSearch}>
+                Clear search
+              </button>
             )}
-          </span>
-          {search && (
-            <button className="text-button" onClick={onClearSearch}>
-              Clear search
-            </button>
-          )}
-        </div>
+          </div>
+        )}
         {pending ? (
           <div className="product-search-pending" role="status">
             Finding matching products…

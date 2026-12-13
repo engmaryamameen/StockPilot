@@ -230,6 +230,27 @@
 .table-card {
   overflow: hidden;
 }
+.products-heading {
+  margin-bottom: 17px;
+}
+.products-heading .eyebrow {
+  margin-bottom: 6px;
+}
+.products-heading p {
+  margin-top: 6px;
+}
+.products-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.products-total {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .toolbar {
   display: flex;
   align-items: center;
