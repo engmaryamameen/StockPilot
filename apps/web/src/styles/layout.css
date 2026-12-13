@@ -240,12 +240,10 @@ textarea:focus-visible,
   background: transparent;
   color: var(--color-brand);
 }
-.profile-menu .profile-menu-item:focus-visible,
-.account-sheet-actions .profile-menu-item:focus-visible {
+.profile-menu .profile-menu-item:not(.sign-out-action):focus-visible,
+.account-sheet-actions .profile-menu-item:not(.sign-out-action):focus-visible {
   outline: none;
-  text-decoration: underline;
-  text-decoration-color: var(--color-brand);
-  text-underline-offset: 4px;
+  color: var(--color-brand);
 }
 .content {
   max-width: 1540px;
