@@ -40,6 +40,7 @@ export function WorkspaceNavigation({
         variant="workspace"
         collapsed={collapsed}
         onExpand={onExpand}
+        onProfile={() => onNavigate("profile")}
       />
       <div className="nav-label">Workspace</div>
       <nav aria-label="Workspace">

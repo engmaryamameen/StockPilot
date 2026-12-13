@@ -6,6 +6,8 @@ import { HttpError, type AuthenticatedRequest } from "./http.js";
 
 export type Actor = {
   id: string;
+  authVersion: number;
+  avatarVersion: number | null;
   shopId: string;
   role: "owner" | "staff";
   name: string;
@@ -29,10 +31,13 @@ export function setSessionCookie(
   response: Response,
   userId: string,
   shopId: string,
+  authVersion = 0,
 ) {
   response.cookie(
     "stockpilot",
-    jwt.sign({ userId, shopId }, env.jwtSecret, { expiresIn: "7d" }),
+    jwt.sign({ userId, shopId, authVersion }, env.jwtSecret, {
+      expiresIn: "7d",
+    }),
     {
       httpOnly: true,
       sameSite: "lax",
@@ -50,24 +55,29 @@ export async function loadSession(
 ) {
   const token = request.cookies.stockpilot;
   if (!token) return next();
-  let decoded: { userId: string; shopId: string };
+  let decoded: { userId: string; shopId: string; authVersion?: number };
   try {
     decoded = jwt.verify(token, env.jwtSecret) as {
       userId: string;
       shopId: string;
+      authVersion?: number;
     };
   } catch {
     return next();
   }
   try {
     const result = await pool.query(
-      "SELECT u.id,u.name,m.shop_id,m.role,s.name AS shop_name,s.currency FROM shop_memberships m JOIN users u ON u.id=m.user_id JOIN shops s ON s.id=m.shop_id WHERE m.user_id=$1 AND m.shop_id=$2 AND m.active=true",
-      [decoded.userId, decoded.shopId],
+      "SELECT u.id,u.name,u.auth_version,u.avatar_updated_at,u.avatar_bytes IS NOT NULL AS has_avatar,m.shop_id,m.role,s.name AS shop_name,s.currency FROM shop_memberships m JOIN users u ON u.id=m.user_id JOIN shops s ON s.id=m.shop_id WHERE m.user_id=$1 AND m.shop_id=$2 AND m.active=true AND u.deactivated_at IS NULL AND u.auth_version=$3",
+      [decoded.userId, decoded.shopId, decoded.authVersion ?? 0],
     );
     if (result.rowCount) {
       const row = result.rows[0];
       request.actor = {
         id: row.id,
+        authVersion: row.auth_version,
+        avatarVersion: row.has_avatar
+          ? (row.avatar_updated_at?.getTime() ?? null)
+          : null,
         name: row.name,
         shopId: row.shop_id,
         role: row.role,

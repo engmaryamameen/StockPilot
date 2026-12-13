@@ -3,6 +3,7 @@ export type Me = {
   shopId: string;
   role: "owner" | "staff";
   name: string;
+  avatarVersion?: number | null;
   shopName: string;
   currency: string;
 };
@@ -68,7 +69,8 @@ export type Dashboard = {
     removed_units: number;
   }[];
 };
-export type Tab = "overview" | "products" | "stock" | "orders" | "team";
+export type Tab =
+  "overview" | "products" | "stock" | "orders" | "team" | "profile";
 
 export type StaffMember = {
   id: string;

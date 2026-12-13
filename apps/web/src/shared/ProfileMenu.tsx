@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronDown, LogOut, UserRound, X } from "lucide-react";
 import type { Me } from "../api/types";
-import { Modal } from "./ui";
+import { Avatar } from "./Avatar";
 
 export function ProfileMenu({
   me,
@@ -11,17 +11,16 @@ export function ProfileMenu({
   variant = "account",
   collapsed = false,
   onExpand,
+  onProfile,
 }: {
   me: Me;
   onLogout: () => void;
   variant?: "account" | "workspace";
   collapsed?: boolean;
   onExpand?: () => void;
+  onProfile: () => void;
 }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const mobileTrigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const [profileOpen, setProfileOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const firstName = me.name.trim().split(/\s+/)[0] || me.name;
@@ -33,7 +32,6 @@ export function ProfileMenu({
       {variant === "workspace" ? (
         <div className="sidebar-profile">
           <button
-            ref={trigger}
             className="shop-switch shop-menu-trigger"
             aria-label={`Shop and profile menu for ${me.shopName}`}
             aria-expanded={expanded}
@@ -68,7 +66,12 @@ export function ProfileMenu({
             aria-hidden={!expanded}
           >
             <div className="sidebar-profile-options">
-              <button onClick={() => setProfileOpen(true)}>
+              <button
+                onClick={() => {
+                  setExpanded(false);
+                  onProfile();
+                }}
+              >
                 <UserRound size={17} /> Your profile
               </button>
               <button className="sign-out-action" onClick={onLogout}>
@@ -82,13 +85,10 @@ export function ProfileMenu({
           <div className="desktop-account-menu">
             <DropdownMenu.Root modal={false}>
               <DropdownMenu.Trigger
-                ref={trigger}
                 className="profile-trigger"
                 aria-label={`Account menu for ${me.name}`}
               >
-                <span className="top-avatar" aria-hidden="true">
-                  {me.name[0].toUpperCase()}
-                </span>
+                <Avatar me={me} />
                 <span className="profile-trigger-name">Hello, {firstName}</span>
                 <ChevronDown
                   className="profile-chevron"
@@ -105,7 +105,7 @@ export function ProfileMenu({
                 >
                   <DropdownMenu.Item
                     className="profile-menu-item"
-                    onSelect={() => setProfileOpen(true)}
+                    onSelect={onProfile}
                   >
                     <UserRound size={17} /> Your profile
                   </DropdownMenu.Item>
@@ -123,13 +123,10 @@ export function ProfileMenu({
             <Dialog.Root open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <Dialog.Trigger asChild>
                 <button
-                  ref={mobileTrigger}
                   className="profile-trigger"
                   aria-label={`Account menu for ${me.name}`}
                 >
-                  <span className="top-avatar" aria-hidden="true">
-                    {me.name[0].toUpperCase()}
-                  </span>
+                  <Avatar me={me} />
                   <ChevronDown
                     className="profile-chevron"
                     size={16}
@@ -157,7 +154,7 @@ export function ProfileMenu({
                       className="profile-menu-item"
                       onClick={() => {
                         setMobileMenuOpen(false);
-                        setProfileOpen(true);
+                        onProfile();
                       }}
                     >
                       <UserRound size={18} /> Your profile
@@ -177,39 +174,6 @@ export function ProfileMenu({
             </Dialog.Root>
           </div>
         </>
-      )}
-      {profileOpen && (
-        <Modal
-          title="Your profile"
-          onClose={() => {
-            setProfileOpen(false);
-            requestAnimationFrame(() =>
-              (window.matchMedia("(max-width: 800px)").matches
-                ? mobileTrigger
-                : trigger
-              ).current?.focus(),
-            );
-          }}
-        >
-          <dl className="profile-details">
-            <div>
-              <dt>Name</dt>
-              <dd>{me.name}</dd>
-            </div>
-            <div>
-              <dt>Shop</dt>
-              <dd>{me.shopName}</dd>
-            </div>
-            <div>
-              <dt>Access</dt>
-              <dd>{me.role === "owner" ? "Shop owner" : "Staff member"}</dd>
-            </div>
-            <div>
-              <dt>Currency</dt>
-              <dd>{me.currency}</dd>
-            </div>
-          </dl>
-        </Modal>
       )}
     </>
   );

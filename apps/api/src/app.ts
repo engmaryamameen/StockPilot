@@ -15,13 +15,14 @@ import { router as inventory } from "./features/inventory/routes.js";
 import { router as orders } from "./features/orders/routes.js";
 import { router as dashboard } from "./features/dashboard/routes.js";
 import { router as team } from "./features/team/routes.js";
+import { router as profile } from "./features/profile/routes.js";
 
 export const app = express();
 app.use(cors({ origin: env.webOrigin, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api", loadSession);
-app.use(auth, products, inventory, orders, dashboard, team);
+app.use(auth, products, inventory, orders, dashboard, team, profile);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
@@ -33,6 +34,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     });
   if (err instanceof HttpError)
     return res.status(err.status).json({ error: err.message });
+  if ((err as { type?: string })?.type === "entity.too.large")
+    return res.status(413).json({ error: "Image must be under 2 MB" });
   if ((err as { code?: string })?.code === "23505")
     return res
       .status(409)

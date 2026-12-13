@@ -10,6 +10,7 @@ import "./styles/search.css";
 import "./styles/auth.css";
 import "./styles/responsive.css";
 import "./styles/dark.css";
+import "./styles/profile.css";
 
 createRoot(document.getElementById("root")!).render(
   <ToastProvider>

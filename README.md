@@ -47,23 +47,28 @@ Stock is the sum of immutable `inventory_movements`; there is no editable quanti
 
 All request and response bodies are JSON unless otherwise noted. Error responses have `{ "error": "..." }`.
 
-| Method    | Path                                                        | Purpose                                         |
-| --------- | ----------------------------------------------------------- | ----------------------------------------------- |
-| POST      | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Session and shop creation                       |
-| GET       | `/api/me`                                                   | Current active membership                       |
-| GET, POST | `/api/products`                                             | Search/list and create products                 |
-| PATCH     | `/api/products/:id`                                         | Edit a product                                  |
-| POST      | `/api/products/:id/archive`                                 | Archive a product                               |
-| GET       | `/api/products/:id/history`                                 | Movement history                                |
-| POST      | `/api/stock`                                                | Receive, sell, return, damage, or correct stock |
-| GET, POST | `/api/orders`                                               | List and create draft orders                    |
-| GET       | `/api/orders/:id`                                           | Order with item snapshots                       |
-| POST      | `/api/orders/:id/complete`, `/api/orders/:id/cancel`        | Idempotent state changes                        |
-| GET       | `/api/dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD`              | Recent activity and date range summary          |
-| GET       | `/api/export/products.csv`, `/api/export/orders.csv`        | Owner only CSV downloads                        |
-| GET, POST | `/api/staff`, `/api/invitations`                            | Owner only team and invite management           |
-| POST      | `/api/invitations/accept`                                   | Create a staff account                          |
-| PATCH     | `/api/staff/:id`                                            | Owner deactivates or reactivates staff          |
+| Method           | Path                                                        | Purpose                                         |
+| ---------------- | ----------------------------------------------------------- | ----------------------------------------------- |
+| POST             | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Session and shop creation                       |
+| GET              | `/api/me`                                                   | Current active membership                       |
+| GET, PATCH       | `/api/profile`                                              | Read or edit personal details                   |
+| GET, PUT, DELETE | `/api/profile/avatar`                                       | Private photo; PUT accepts JPEG/PNG/WebP bytes  |
+| POST             | `/api/profile/verification`                                 | Email a password or email-change code           |
+| POST             | `/api/profile/password`, `/api/profile/email`               | Confirm a verified change                       |
+| POST             | `/api/profile/deactivate`                                   | Deactivate account and revoke sessions          |
+| GET, POST        | `/api/products`                                             | Search/list and create products                 |
+| PATCH            | `/api/products/:id`                                         | Edit a product                                  |
+| POST             | `/api/products/:id/archive`                                 | Archive a product                               |
+| GET              | `/api/products/:id/history`                                 | Movement history                                |
+| POST             | `/api/stock`                                                | Receive, sell, return, damage, or correct stock |
+| GET, POST        | `/api/orders`                                               | List and create draft orders                    |
+| GET              | `/api/orders/:id`                                           | Order with item snapshots                       |
+| POST             | `/api/orders/:id/complete`, `/api/orders/:id/cancel`        | Idempotent state changes                        |
+| GET              | `/api/dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD`              | Recent activity and date range summary          |
+| GET              | `/api/export/products.csv`, `/api/export/orders.csv`        | Owner only CSV downloads                        |
+| GET, POST        | `/api/staff`, `/api/invitations`                            | Owner only team and invite management           |
+| POST             | `/api/invitations/accept`                                   | Create a staff account                          |
+| PATCH            | `/api/staff/:id`                                            | Owner deactivates or reactivates staff          |
 
 For `POST /api/products`, send `name`, `sku`, `category`, `priceMinor`, `costMinor`, `reorderThreshold`, and optional `barcode`. For `POST /api/stock`, send `productId`, `kind`, `quantity`, `reason`, and `direction` for a correction. For `POST /api/orders`, send `customerName` and `items: [{productId, quantity}]`.
 

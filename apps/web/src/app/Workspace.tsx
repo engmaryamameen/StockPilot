@@ -7,6 +7,7 @@ import { OrdersPage } from "../features/orders/OrdersPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
 import { ProductsPage } from "../features/products/ProductsPage";
 import { TeamPage } from "../features/team/TeamPage";
+import { ProfilePage } from "../features/profile/ProfilePage";
 import { ActionDialogs, type DialogKind } from "./ActionDialogs";
 import { useWorkspaceData } from "./useWorkspaceData";
 import { WorkspaceShell } from "./WorkspaceShell";
@@ -21,10 +22,14 @@ export function Workspace({
   me,
   onSessionExpired,
   onLogout,
+  onProfileUpdated,
+  onAccountDeactivated,
 }: {
   me: Me;
   onSessionExpired: () => void;
   onLogout: () => Promise<void>;
+  onProfileUpdated: () => void;
+  onAccountDeactivated: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("overview");
   const [error, setError] = useState("");
@@ -249,6 +254,13 @@ export function Workspace({
                 member.active ? "Access removed" : "Access restored",
               )
             }
+          />
+        )}
+        {tab === "profile" && (
+          <ProfilePage
+            me={me}
+            onUpdated={onProfileUpdated}
+            onDeactivated={onAccountDeactivated}
           />
         )}
       </WorkspaceShell>

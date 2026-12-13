@@ -12,6 +12,7 @@ apps/api/src/
   db/                     Versioned SQL migration and development seed
   features/
     auth/                 Owner registration and login
+    profile/              Personal details, avatar, verification and deactivation
     team/                 Staff invites and access
     products/             Catalog and product history
     inventory/            Immutable movements and stock rules
@@ -48,8 +49,9 @@ apps/web/src/
 - Every shop query filters by `shop_id`. Orders, items, products, and movements also have shop scoped foreign keys where appropriate.
 - Product SKUs are unique within a shop. Order items snapshot product name, SKU, and price in integer minor units. Currency decimal places follow the runtime's ISO 4217 formatting data, including zero-decimal and three-decimal currencies.
 - Invite tokens are random, stored as hashes, expire after seven days, and can be accepted once.
+- Profile photos are limited to 2 MB, decoded with a pixel limit, normalized to 256px WebP, and stored on the user row. Only an authenticated user can fetch their photo. Verification codes are HMAC hashed, expire after ten minutes, allow five attempts, and have a one minute resend delay. Password changes increment the account's session version, revoking older cookies. An email change also requires the current password before a code is sent to the new address. Account deactivation blocks all future sessions; shop records remain stored.
 - Login and registration use database-backed, hashed IP and email attempt counters. Limits apply across API processes and stale counters are pruned. Deployment should pass the real client IP through a trusted proxy configuration; the app does not trust arbitrary forwarded headers.
 
 ## Verification
 
-The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation, duplicate SKUs, bounded list pages, authentication attempt limits, and registration with additional currencies. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.
+The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation, duplicate SKUs, bounded list pages, authentication attempt limits, registration with additional currencies, and profile security flows. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.

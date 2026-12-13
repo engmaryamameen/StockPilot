@@ -44,6 +44,10 @@ export function App() {
     <Workspace
       key={`${user.id}:${user.shopId}:${user.role}`}
       me={user}
+      onProfileUpdated={() => session.refresh()}
+      onAccountDeactivated={() => {
+        session.setUser(null);
+      }}
       onSessionExpired={() => {
         if (session.expire(user))
           notify("Your session has ended. Please sign in again.", "error");
