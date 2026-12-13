@@ -590,6 +590,24 @@ td strong {
   padding: 0 26px 26px;
   overscroll-behavior: contain;
 }
+.modal,
+.app-modal .modal-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-soft) transparent;
+}
+.modal::-webkit-scrollbar,
+.app-modal .modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+.modal::-webkit-scrollbar-thumb,
+.app-modal .modal-body::-webkit-scrollbar-thumb {
+  border-radius: 99px;
+  background: var(--color-soft);
+}
+.modal::-webkit-scrollbar-track,
+.app-modal .modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
 .icon {
   display: grid;
   place-items: center;
