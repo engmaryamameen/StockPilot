@@ -175,7 +175,11 @@ export function OverviewPage({
           {!dashboard ? (
             <ListSkeleton />
           ) : dashboard.lowStock.length ? (
-            <div className="list">
+            <div
+              className="list"
+              aria-label="Low stock alerts"
+              tabIndex={dashboard.lowStock.length > 3 ? 0 : undefined}
+            >
               {dashboard.lowStock.map((p) => (
                 <div className="list-row" key={p.id}>
                   <span className="product-icon">
@@ -213,7 +217,11 @@ export function OverviewPage({
           {!dashboard ? (
             <ListSkeleton />
           ) : dashboard.recentOrders.length ? (
-            <div className="list">
+            <div
+              className="list"
+              aria-label="Recent orders"
+              tabIndex={dashboard.recentOrders.length > 3 ? 0 : undefined}
+            >
               {dashboard.recentOrders.map((o) => (
                 <div className="list-row" key={o.id}>
                   <span className="product-icon blue">

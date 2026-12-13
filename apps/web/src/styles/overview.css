@@ -19,6 +19,7 @@
   margin-top: 6px;
 }
 .dashboard-overview .range {
+  justify-content: flex-end;
   margin-bottom: 17px;
 }
 .dashboard-overview .card {
@@ -138,6 +139,13 @@
 .dashboard-overview .section-grid .list,
 .dashboard-overview .wide .list {
   padding: 0 20px 8px;
+}
+.dashboard-overview .section-grid .list {
+  max-height: 224px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--color-line) transparent;
+  scrollbar-width: thin;
 }
 .dashboard-overview .wide {
   margin-top: 14px;
@@ -451,9 +459,11 @@
   font-size: 12px;
 }
 .status-legend {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -472,7 +482,7 @@
   white-space: nowrap;
 }
 .status-legend strong {
-  margin-left: auto;
+  margin-left: 2px;
   color: var(--color-ink);
   font-size: 12px;
 }
@@ -604,6 +614,7 @@
     min-height: 48px;
   }
   .dashboard-overview .range {
+    justify-content: flex-start;
     gap: 8px;
     margin-bottom: 16px;
   }
