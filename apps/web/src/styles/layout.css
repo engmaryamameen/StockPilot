@@ -44,13 +44,7 @@ textarea:focus-visible,
 .shell {
   min-height: 100vh;
   display: flex;
-  background:
-    radial-gradient(
-      ellipse at top left,
-      var(--color-ambient),
-      transparent 480px
-    ),
-    var(--color-canvas);
+  background: var(--color-canvas);
 }
 .profile-avatar,
 .top-avatar {
