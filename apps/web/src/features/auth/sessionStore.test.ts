@@ -11,6 +11,7 @@ const user: Me = {
   name: "Demo Owner",
   shopName: "Demo shop",
   currency: "USD",
+  permissions: [],
 };
 function deferred<T>() {
   let resolve!: (value: T) => void;

@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import { api } from "../api/client";
 import { BasketIcon, ProductsIcon, TeamIcon } from "./icons";
-import type { Order, Page, Product, StaffMember, Tab } from "../api/types";
+import type { Me, Order, Page, Product, StaffMember, Tab } from "../api/types";
+import { can, canOpenTab } from "./permissions";
 
 const destinations = [
   {
@@ -54,7 +55,7 @@ const destinations = [
 ] as const;
 
 type Props = {
-  canManageTeam: boolean;
+  me: Me;
   onNavigate: (tab: Tab) => void;
   onProductSearch: (query: string) => void;
   onOrderSearch: (query: string) => void;
@@ -79,7 +80,7 @@ function SearchResultSkeleton({ label }: { label: string }) {
 }
 
 export function WorkspaceSearch({
-  canManageTeam,
+  me,
   onNavigate,
   onProductSearch,
   onOrderSearch,
@@ -113,7 +114,7 @@ export function WorkspaceSearch({
       : [];
   const waitingForResults = Boolean(term) && resultsFor !== term;
   const people =
-    canManageTeam && term
+    me.role === "owner" && term
       ? staff.filter((person) =>
           `${person.name} ${person.email}`
             .toLowerCase()
@@ -122,7 +123,7 @@ export function WorkspaceSearch({
       : [];
   const pages = destinations.filter(
     (page) =>
-      (page.tab !== "team" || canManageTeam) &&
+      canOpenTab(me, page.tab) &&
       (!term ||
         `${page.label} ${page.hint}`
           .toLowerCase()
@@ -165,14 +166,18 @@ export function WorkspaceSearch({
     setFailed(false);
     const timer = window.setTimeout(() => {
       void Promise.all([
-        api<Page<Product>>(
-          `/products?search=${encodeURIComponent(term)}&pageSize=5`,
-          { signal: controller.signal },
-        ),
-        api<Page<Order>>(
-          `/orders?search=${encodeURIComponent(term)}&pageSize=5`,
-          { signal: controller.signal },
-        ),
+        can(me, "products.view")
+          ? api<Page<Product>>(
+              `/products?search=${encodeURIComponent(term)}&pageSize=5`,
+              { signal: controller.signal },
+            )
+          : Promise.resolve({ items: [] as Product[] }),
+        can(me, "orders.view")
+          ? api<Page<Order>>(
+              `/orders?search=${encodeURIComponent(term)}&pageSize=5`,
+              { signal: controller.signal },
+            )
+          : Promise.resolve({ items: [] as Order[] }),
       ])
         .then(([productPage, orderPage]) => {
           if (controller.signal.aborted) return;
@@ -196,7 +201,7 @@ export function WorkspaceSearch({
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [open, term]);
+  }, [open, term, me]);
 
   function close() {
     setOpen(false);
@@ -417,8 +422,12 @@ export function WorkspaceSearch({
                 <p className="sr-only" role="status">
                   Searching workspace…
                 </p>
-                <SearchResultSkeleton label="Products" />
-                <SearchResultSkeleton label="Orders" />
+                {can(me, "products.view") && (
+                  <SearchResultSkeleton label="Products" />
+                )}
+                {can(me, "orders.view") && (
+                  <SearchResultSkeleton label="Orders" />
+                )}
               </>
             )}
             {failed && (

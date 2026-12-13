@@ -54,4 +54,4 @@ apps/web/src/
 
 ## Verification
 
-The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation, duplicate SKUs, bounded list pages, authentication attempt limits, registration with additional currencies, and profile security flows. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.
+The integration suite tests simultaneous sales of one remaining unit, repeated completion and cancellation, price snapshots, shop isolation, staff deactivation and permission changes, duplicate SKUs, bounded list pages, authentication attempt limits, registration with additional currencies, and profile security flows. CI runs the migration, formatting check, type check, build, and integration tests against PostgreSQL. The database migration is versioned; the seed is development only.

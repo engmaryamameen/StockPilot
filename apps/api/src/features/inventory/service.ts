@@ -1,12 +1,22 @@
 import type { PoolClient } from "pg";
 import type { z } from "zod";
-import { transaction } from "../../shared/db.js";
+import { pool, transaction } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
 import type { Actor } from "../../shared/session.js";
 import { stockInput } from "./schema.js";
 
 type StockInput = z.infer<typeof stockInput>;
 type MovementKind = StockInput["kind"] | "cancellation";
+
+export async function recentStockMovements(shopId: string) {
+  const result = await pool.query(
+    `SELECT m.id,m.kind,m.delta,m.reason,m.created_at,p.name AS product_name,u.name AS actor_name
+     FROM inventory_movements m JOIN products p ON p.id=m.product_id JOIN users u ON u.id=m.actor_id
+     WHERE m.shop_id=$1 ORDER BY m.created_at DESC,m.id DESC LIMIT 20`,
+    [shopId],
+  );
+  return result.rows;
+}
 
 export async function availability(
   client: PoolClient,

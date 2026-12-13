@@ -457,7 +457,18 @@ test("shop records are isolated and deactivated staff lose access", async () => 
   const invite = await request<{ inviteUrl: string; emailSent: boolean }>(
     "/invitations",
     "POST",
-    { email: `staff-${randomUUID()}@example.test` },
+    {
+      email: `staff-${randomUUID()}@example.test`,
+      permissions: [
+        "dashboard.view",
+        "products.view",
+        "products.manage",
+        "stock.view",
+        "stock.manage",
+        "orders.view",
+        "orders.manage",
+      ],
+    },
     firstShop,
   );
   assert.equal(invite.status, 201);
@@ -485,6 +496,176 @@ test("shop records are isolated and deactivated staff lose access", async () => 
     (await request("/me", "GET", undefined, accepted.cookie)).status,
     401,
   );
+});
+
+test("staff permissions are copied from invitations and enforced on each request", async () => {
+  const shopOwner = await owner();
+  const item = await product(shopOwner);
+  const invitation = await request<{ inviteUrl: string }>(
+    "/invitations",
+    "POST",
+    {
+      email: `limited-${randomUUID()}@example.test`,
+      permissions: ["products.view", "orders.view"],
+    },
+    shopOwner,
+  );
+  assert.equal(invitation.status, 201);
+  const token = new URL(invitation.body.inviteUrl).searchParams.get("invite");
+  const accepted = await request("/invitations/accept", "POST", {
+    token,
+    name: "Limited staff",
+    password: "safe-password-123",
+  });
+  assert.equal(accepted.status, 201);
+  const staffCookie = accepted.cookie;
+  const me = await request<{ permissions: string[] }>(
+    "/me",
+    "GET",
+    undefined,
+    staffCookie,
+  );
+  assert.deepEqual(me.body.permissions, ["products.view", "orders.view"]);
+  assert.equal(
+    (await request("/products", "GET", undefined, staffCookie)).status,
+    200,
+  );
+  assert.equal(
+    (await request("/orders", "GET", undefined, staffCookie)).status,
+    200,
+  );
+  assert.equal(
+    (await request("/dashboard", "GET", undefined, staffCookie)).status,
+    403,
+  );
+  assert.equal(
+    (await request("/stock/history", "GET", undefined, staffCookie)).status,
+    403,
+  );
+  assert.equal(
+    (await request("/products", "POST", { name: "Denied" }, staffCookie))
+      .status,
+    403,
+  );
+  assert.equal(
+    (await request("/stock", "POST", { productId: item.id }, staffCookie))
+      .status,
+    403,
+  );
+  assert.equal(
+    (await request("/orders", "POST", { customerName: "Denied" }, staffCookie))
+      .status,
+    403,
+  );
+  assert.equal(
+    (await request("/export/products.csv", "GET", undefined, staffCookie))
+      .status,
+    403,
+  );
+  const members = await request<(Staff & { permissions: string[] })[]>(
+    "/staff",
+    "GET",
+    undefined,
+    shopOwner,
+  );
+  const limited = members.body.find((member) => member.role === "staff");
+  assert.ok(limited);
+  assert.deepEqual(limited.permissions, ["products.view", "orders.view"]);
+  assert.equal(
+    (
+      await request(
+        `/staff/${limited.id}`,
+        "PATCH",
+        {
+          permissions: [
+            "dashboard.view",
+            "products.view",
+            "products.manage",
+            "orders.view",
+            "orders.manage",
+          ],
+        },
+        shopOwner,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await request("/dashboard", "GET", undefined, staffCookie)).status,
+    200,
+  );
+  assert.equal(
+    (await request("/stock/history", "GET", undefined, staffCookie)).status,
+    403,
+  );
+  assert.equal(
+    (
+      await request(
+        "/products",
+        "POST",
+        {
+          name: "New cable",
+          sku: `NEW-${randomUUID()}`,
+          priceMinor: 100,
+          costMinor: 50,
+          reorderThreshold: 0,
+        },
+        staffCookie,
+      )
+    ).status,
+    201,
+  );
+  assert.equal(
+    (
+      await request(
+        "/orders",
+        "POST",
+        {
+          customerName: "Walk-in",
+          items: [{ productId: item.id, quantity: 1 }],
+        },
+        staffCookie,
+      )
+    ).status,
+    201,
+  );
+  assert.equal(
+    (
+      await request(
+        `/staff/${limited.id}`,
+        "PATCH",
+        { permissions: [] },
+        shopOwner,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await request("/products", "GET", undefined, staffCookie)).status,
+    403,
+  );
+  assert.equal(
+    (await request("/me", "GET", undefined, staffCookie)).status,
+    200,
+  );
+  assert.equal(
+    (await request("/products", "GET", undefined, shopOwner)).status,
+    200,
+  );
+});
+
+test("invalid permission dependencies are rejected before creating an invitation", async () => {
+  const shopOwner = await owner();
+  const result = await request(
+    "/invitations",
+    "POST",
+    {
+      email: `invalid-${randomUUID()}@example.test`,
+      permissions: ["orders.manage"],
+    },
+    shopOwner,
+  );
+  assert.equal(result.status, 400);
 });
 
 test("SKU uniqueness is scoped to a shop", async () => {

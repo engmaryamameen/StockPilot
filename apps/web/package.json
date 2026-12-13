@@ -6,7 +6,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/features/auth/*.test.ts"
+    "test": "node --import tsx --test src/features/auth/*.test.ts src/shared/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.4",

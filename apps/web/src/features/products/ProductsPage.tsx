@@ -4,6 +4,7 @@ import type { Me, Page, Product } from "../../api/types";
 import { fmt } from "../../shared/format";
 import { Empty } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
+import { can } from "../../shared/permissions";
 export function ProductsPage({
   me,
   products,
@@ -50,9 +51,11 @@ export function ProductsPage({
               <Download size={17} /> Export CSV
             </button>
           )}
-          <button className="primary" onClick={onAdd}>
-            <Plus size={18} /> Add product
-          </button>
+          {can(me, "products.manage") && (
+            <button className="primary" onClick={onAdd}>
+              <Plus size={18} /> Add product
+            </button>
+          )}
         </div>
       </div>
       <div className="card table-card">
@@ -119,8 +122,14 @@ export function ProductsPage({
                       </td>
                       <td>
                         <div className="row-actions">
-                          <button onClick={() => onHistory(p)}>History</button>
-                          <button onClick={() => onEdit(p)}>Edit</button>
+                          {can(me, "stock.view") && (
+                            <button onClick={() => onHistory(p)}>
+                              History
+                            </button>
+                          )}
+                          {can(me, "products.manage") && (
+                            <button onClick={() => onEdit(p)}>Edit</button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -160,12 +169,19 @@ export function ProductsPage({
                     </div>
                   </div>
                   <div className="record-actions">
-                    <button className="secondary" onClick={() => onHistory(p)}>
-                      Stock history
-                    </button>
-                    <button className="secondary" onClick={() => onEdit(p)}>
-                      Edit product
-                    </button>
+                    {can(me, "stock.view") && (
+                      <button
+                        className="secondary"
+                        onClick={() => onHistory(p)}
+                      >
+                        Stock history
+                      </button>
+                    )}
+                    {can(me, "products.manage") && (
+                      <button className="secondary" onClick={() => onEdit(p)}>
+                        Edit product
+                      </button>
+                    )}
                   </div>
                 </article>
               ))}

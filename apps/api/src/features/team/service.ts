@@ -7,16 +7,21 @@ import { env } from "../../shared/config.js";
 import type { Actor } from "../../shared/session.js";
 import { sendMail } from "../../shared/mail.js";
 import { invitationEmail } from "./invitationEmail.js";
-import { acceptInput } from "./schema.js";
+import { acceptInput, accessInput, invitationInput } from "./schema.js";
 
 type AcceptInput = z.infer<typeof acceptInput>;
-type Invitation = { id: string; shop_id: string; email: string };
+type Invitation = {
+  id: string;
+  shop_id: string;
+  email: string;
+  permissions: string[];
+};
 const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
 export async function listStaff(shopId: string) {
   const result = await pool.query(
-    "SELECT u.id,u.name,u.email,m.role,m.active FROM shop_memberships m JOIN users u ON u.id=m.user_id WHERE m.shop_id=$1 ORDER BY m.role,u.name",
+    "SELECT u.id,u.name,u.email,m.role,m.active,m.permissions FROM shop_memberships m JOIN users u ON u.id=m.user_id WHERE m.shop_id=$1 ORDER BY m.role,u.name",
     [shopId],
   );
   return result.rows;
@@ -24,17 +29,17 @@ export async function listStaff(shopId: string) {
 
 export async function createInvitation(
   actor: Actor,
-  email: string,
+  input: z.infer<typeof invitationInput>,
 ): Promise<{ inviteUrl: string; emailSent: boolean }> {
   const token = randomBytes(32).toString("hex");
   const result = await pool.query<{ id: string }>(
-    "INSERT INTO invitations(shop_id,email,token_hash,expires_at,created_by) VALUES($1,$2,$3,now()+interval '7 days',$4) RETURNING id",
-    [actor.shopId, email, hashToken(token), actor.id],
+    "INSERT INTO invitations(shop_id,email,token_hash,expires_at,created_by,permissions) VALUES($1,$2,$3,now()+interval '7 days',$4,$5) RETURNING id",
+    [actor.shopId, input.email, hashToken(token), actor.id, input.permissions],
   );
   const inviteUrl = `${env.webOrigin}/?invite=${token}`;
   try {
     const emailSent = await sendMail({
-      to: email,
+      to: input.email,
       ...invitationEmail(actor.shopName, inviteUrl),
     });
     return { inviteUrl, emailSent };
@@ -52,7 +57,7 @@ export async function createInvitation(
 export async function acceptInvitation(input: AcceptInput) {
   return transaction(async (client) => {
     const invitation = await client.query<Invitation>(
-      "SELECT id,shop_id,email FROM invitations WHERE token_hash=$1 AND accepted_at IS NULL AND expires_at>now() FOR UPDATE",
+      "SELECT id,shop_id,email,permissions FROM invitations WHERE token_hash=$1 AND accepted_at IS NULL AND expires_at>now() FOR UPDATE",
       [hashToken(input.token)],
     );
     if (!invitation.rowCount)
@@ -72,8 +77,8 @@ export async function acceptInvitation(input: AcceptInput) {
       [input.name, invite.email, hash],
     );
     await client.query(
-      "INSERT INTO shop_memberships(shop_id,user_id,role) VALUES($1,$2,'staff')",
-      [invite.shop_id, user.rows[0].id],
+      "INSERT INTO shop_memberships(shop_id,user_id,role,permissions) VALUES($1,$2,'staff',$3)",
+      [invite.shop_id, user.rows[0].id, invite.permissions],
     );
     await client.query("UPDATE invitations SET accepted_at=now() WHERE id=$1", [
       invite.id,
@@ -85,11 +90,11 @@ export async function acceptInvitation(input: AcceptInput) {
 export async function setStaffAccess(
   actor: Actor,
   userId: string,
-  active: boolean,
+  input: z.infer<typeof accessInput>,
 ) {
   const result = await pool.query(
-    "UPDATE shop_memberships SET active=$3 WHERE shop_id=$1 AND user_id=$2 AND role='staff' RETURNING user_id,active",
-    [actor.shopId, userId, active],
+    "UPDATE shop_memberships SET active=COALESCE($3,active),permissions=COALESCE($4,permissions) WHERE shop_id=$1 AND user_id=$2 AND role='staff' RETURNING user_id,active,permissions",
+    [actor.shopId, userId, input.active ?? null, input.permissions ?? null],
   );
   if (!result.rowCount) throw new HttpError(404, "Staff account not found");
   return result.rows[0];

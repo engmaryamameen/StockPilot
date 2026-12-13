@@ -121,3 +121,70 @@
     padding: 13px 14px;
   }
 }
+
+.permission-fields {
+  border: 0;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.permission-fields legend {
+  font-weight: 700;
+  color: var(--color-ink);
+  padding: 0;
+}
+
+.permission-fields > p {
+  margin: 6px 0 18px;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.permission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 22px;
+}
+
+.invite-form .permission-fields {
+  margin-top: 23px;
+}
+
+.permission-choice:first-child {
+  grid-column: 1 / -1;
+}
+
+.permission-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+
+.permission-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--color-brand);
+  flex: none;
+}
+
+.permission-choice span {
+  display: grid;
+  gap: 2px;
+}
+.permission-choice strong {
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.permission-choice small {
+  color: var(--color-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 620px) {
+  .permission-grid {
+    grid-template-columns: 1fr;
+  }
+}
