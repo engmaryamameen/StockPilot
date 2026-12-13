@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MailCheck, Plus } from "lucide-react";
+import { Mail, MailCheck, Plus } from "lucide-react";
 import type { PendingInvitation, StaffMember } from "../../api/types";
 import { Modal } from "../../shared/ui";
 import { PermissionFields } from "./PermissionFields";
@@ -122,31 +122,34 @@ export function TeamPage({
       <section className="team-pending" aria-labelledby="team-pending-title">
         <div className="team-pending-heading">
           <div>
-            <h2 id="team-pending-title">Pending invitations</h2>
-            <p>
-              Invitations awaiting a response. Links expire after seven days.
-            </p>
+            <h2 id="team-pending-title">
+              Pending invitations
+              <span className="team-pending-count">{invitations.length}</span>
+            </h2>
+            <p>Waiting for teammates to accept their invitation.</p>
           </div>
-          <span className="team-pending-count">{invitations.length}</span>
         </div>
         {invitations.length ? (
           <div className="team-invitation-list">
             {invitations.map((invitation) => (
               <div className="team-invitation" key={invitation.id}>
+                <span className="team-invitation-icon" aria-hidden="true">
+                  <Mail size={18} strokeWidth={1.8} />
+                </span>
                 <div className="team-invitation-person">
                   <strong>{invitation.email}</strong>
                   <span>
                     Sent {formatInvitationDate(invitation.created_at)}
-                  </span>
-                </div>
-                <div className="team-invitation-meta">
-                  <span>
+                    <span
+                      className="team-invitation-separator"
+                      aria-hidden="true"
+                    >
+                      ·
+                    </span>
                     Expires {formatInvitationDate(invitation.expires_at)}
                   </span>
-                  <span className="team-pending-status">
-                    Awaiting acceptance
-                  </span>
                 </div>
+                <span className="team-pending-status">Pending</span>
               </div>
             ))}
           </div>

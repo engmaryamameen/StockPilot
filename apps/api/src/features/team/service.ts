@@ -29,7 +29,16 @@ export async function listStaff(shopId: string) {
 
 export async function listPendingInvitations(shopId: string) {
   const result = await pool.query(
-    "SELECT id,email,created_at,expires_at FROM invitations WHERE shop_id=$1 AND accepted_at IS NULL AND expires_at>now() ORDER BY created_at DESC",
+    `SELECT id,email,created_at,expires_at FROM (
+       SELECT DISTINCT ON (lower(i.email)) i.id,i.email,i.created_at,i.expires_at
+       FROM invitations i
+       WHERE i.shop_id=$1 AND i.accepted_at IS NULL AND i.expires_at>now()
+         AND NOT EXISTS (
+           SELECT 1 FROM shop_memberships m JOIN users u ON u.id=m.user_id
+           WHERE m.shop_id=i.shop_id AND lower(u.email)=lower(i.email)
+         )
+       ORDER BY lower(i.email),i.created_at DESC,i.id DESC
+     ) latest ORDER BY created_at DESC`,
     [shopId],
   );
   return result.rows;
