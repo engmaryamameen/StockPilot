@@ -36,8 +36,9 @@ export function Auth({
       return;
     }
     setBusy(true);
+    let authenticated = accountReady;
     try {
-      if (!accountReady) {
+      if (!authenticated) {
         if (mode === "login") await send("/auth/login", { email, password });
         else if (mode === "register")
           await send("/auth/register", {
@@ -49,7 +50,7 @@ export function Auth({
           });
         else
           await send("/invitations/accept", { token: invite, name, password });
-        setAccountReady(true);
+        authenticated = true;
       }
       const user = await api<Me>("/me");
       onSuccess(
@@ -62,6 +63,9 @@ export function Auth({
       );
       history.replaceState({}, "", location.pathname);
     } catch (e) {
+      // Only show the recovery state if authentication succeeded but /me failed.
+      // Changing the form while /me is loading causes a visible flash on login.
+      if (authenticated) setAccountReady(true);
       setError(errorMessage(e));
     } finally {
       setBusy(false);

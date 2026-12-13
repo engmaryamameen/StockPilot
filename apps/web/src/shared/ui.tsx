@@ -124,7 +124,7 @@ export function Modal({
             );
             if (field) {
               event.preventDefault();
-              field.focus();
+              field.focus({ preventScroll: true });
             }
           }}
         >
