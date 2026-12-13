@@ -1,6 +1,13 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Page } from "../api/types";
 
+export function pageRowNumber(
+  result: Pick<Page<unknown>, "page" | "pageSize">,
+  index: number,
+) {
+  return (result.page - 1) * result.pageSize + index + 1;
+}
+
 export function Pagination<T>({
   result,
   onPageChange,
@@ -13,7 +20,7 @@ export function Pagination<T>({
   return (
     <nav className="pagination" aria-label="List pages">
       <span>
-        {(result.page - 1) * result.pageSize + 1}–
+        {pageRowNumber(result, 0)}–
         {Math.min(result.page * result.pageSize, result.total)} of{" "}
         {result.total}
       </span>

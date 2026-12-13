@@ -3,7 +3,7 @@ import { BasketIcon } from "../../shared/icons";
 import type { Me, Order, Page } from "../../api/types";
 import { date, fmt } from "../../shared/format";
 import { Empty, Status } from "../../shared/ui";
-import { Pagination } from "../../shared/Pagination";
+import { Pagination, pageRowNumber } from "../../shared/Pagination";
 export function OrdersPage({
   me,
   orders,
@@ -71,6 +71,9 @@ export function OrdersPage({
               <table>
                 <thead>
                   <tr>
+                    <th className="row-number" scope="col">
+                      No.
+                    </th>
                     <th>REFERENCE</th>
                     <th>CUSTOMER</th>
                     <th>DATE</th>
@@ -80,8 +83,11 @@ export function OrdersPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((o) => (
+                  {orders.map((o, index) => (
                     <tr key={o.id}>
+                      <td className="row-number">
+                        {pageRowNumber(pagination, index)}
+                      </td>
                       <td>
                         <strong>{o.reference}</strong>
                       </td>
