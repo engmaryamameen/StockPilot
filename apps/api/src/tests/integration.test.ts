@@ -14,6 +14,7 @@ const server = spawn(process.execPath, ["--import", "tsx", "src/server.ts"], {
     ...process.env,
     PORT: String(port),
     NODE_ENV: "test",
+    MAIL_PROVIDER: "link",
     TEST_RUN_ID: randomUUID(),
   },
   stdio: ["ignore", "pipe", "pipe"],
@@ -365,13 +366,14 @@ test("shop records are isolated and deactivated staff lose access", async () => 
     ).status,
     404,
   );
-  const invite = await request<{ inviteUrl: string }>(
+  const invite = await request<{ inviteUrl: string; emailSent: boolean }>(
     "/invitations",
     "POST",
     { email: `staff-${randomUUID()}@example.test` },
     firstShop,
   );
   assert.equal(invite.status, 201);
+  assert.equal(invite.body.emailSent, false);
   const token = new URL(invite.body.inviteUrl).searchParams.get("invite");
   const accepted = await request("/invitations/accept", "POST", {
     token,

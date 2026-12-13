@@ -5,6 +5,7 @@ import { pool, transaction } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
 import { env } from "../../shared/config.js";
 import type { Actor } from "../../shared/session.js";
+import { sendInvitationEmail } from "../../shared/mail.js";
 import { acceptInput } from "./schema.js";
 
 type AcceptInput = z.infer<typeof acceptInput>;
@@ -23,13 +24,29 @@ export async function listStaff(shopId: string) {
 export async function createInvitation(
   actor: Actor,
   email: string,
-): Promise<string> {
+): Promise<{ inviteUrl: string; emailSent: boolean }> {
   const token = randomBytes(32).toString("hex");
-  await pool.query(
-    "INSERT INTO invitations(shop_id,email,token_hash,expires_at,created_by) VALUES($1,$2,$3,now()+interval '7 days',$4)",
+  const result = await pool.query<{ id: string }>(
+    "INSERT INTO invitations(shop_id,email,token_hash,expires_at,created_by) VALUES($1,$2,$3,now()+interval '7 days',$4) RETURNING id",
     [actor.shopId, email, hashToken(token), actor.id],
   );
-  return `${env.webOrigin}/?invite=${token}`;
+  const inviteUrl = `${env.webOrigin}/?invite=${token}`;
+  try {
+    const emailSent = await sendInvitationEmail(
+      email,
+      actor.shopName,
+      inviteUrl,
+    );
+    return { inviteUrl, emailSent };
+  } catch {
+    await pool.query("DELETE FROM invitations WHERE id=$1", [
+      result.rows[0].id,
+    ]);
+    throw new HttpError(
+      502,
+      "Invitation email could not be sent. Please try again.",
+    );
+  }
 }
 
 export async function acceptInvitation(input: AcceptInput) {
