@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { Dashboard, Me, Tab } from "../../api/types";
 import { date, fmt } from "../../shared/format";
-import { Empty, MovementRow, Stat, Status } from "../../shared/ui";
+import { Empty, Stat, Status } from "../../shared/ui";
 import { DateRangeControl } from "../../shared/DateRangeControl";
 import { BasketIcon, ProductsIcon } from "../../shared/icons";
 import {
@@ -17,6 +17,7 @@ import {
   SalesTrendChart,
   StockFlowChart,
 } from "./DashboardCharts";
+import { ActivityPreview } from "./ActivityPreview";
 
 function ListSkeleton() {
   return (
@@ -166,17 +167,21 @@ export function OverviewPage({
               <p>Products that need your attention</p>
             </div>
             <button
-              className="text-button"
+              className="text-button overview-action"
               onClick={() => onNavigate("products")}
             >
-              View all <ArrowRight size={16} />
+              <span>View all</span> <ArrowRight size={16} />
             </button>
           </div>
           {!dashboard ? (
             <ListSkeleton />
           ) : dashboard.lowStock.length ? (
-            <div className="list">
-              {dashboard.lowStock.slice(0, 5).map((p) => (
+            <div
+              className="list"
+              aria-label="Low stock alerts"
+              tabIndex={dashboard.lowStock.length > 3 ? 0 : undefined}
+            >
+              {dashboard.lowStock.map((p) => (
                 <div className="list-row" key={p.id}>
                   <span className="product-icon">
                     <ProductsIcon size={18} />
@@ -204,16 +209,20 @@ export function OverviewPage({
               <p>Your latest customer orders</p>
             </div>
             <button
-              className="text-button"
+              className="text-button overview-action"
               onClick={() => onNavigate("orders")}
             >
-              View all <ArrowRight size={16} />
+              <span>View all</span> <ArrowRight size={16} />
             </button>
           </div>
           {!dashboard ? (
             <ListSkeleton />
           ) : dashboard.recentOrders.length ? (
-            <div className="list">
+            <div
+              className="list"
+              aria-label="Recent orders"
+              tabIndex={dashboard.recentOrders.length > 3 ? 0 : undefined}
+            >
               {dashboard.recentOrders.map((o) => (
                 <div className="list-row" key={o.id}>
                   <span className="product-icon blue">
@@ -242,18 +251,17 @@ export function OverviewPage({
             <h2>Recent stock activity</h2>
             <p>A clear trail of what changed and why</p>
           </div>
-          <button className="text-button" onClick={() => onNavigate("stock")}>
-            View history <ArrowRight size={16} />
+          <button
+            className="text-button overview-action"
+            onClick={() => onNavigate("stock")}
+          >
+            <span>View history</span> <ArrowRight size={16} />
           </button>
         </div>
         {!dashboard ? (
           <ListSkeleton />
         ) : dashboard.recentMovements.length ? (
-          <div className="list">
-            {dashboard.recentMovements.map((m) => (
-              <MovementRow key={m.id} m={m} />
-            ))}
-          </div>
+          <ActivityPreview movements={dashboard.recentMovements} />
         ) : (
           <Empty
             icon={<History />}

@@ -25,11 +25,11 @@ export async function getDashboard(shopId: string, from: string, to: string) {
               COUNT(*) OVER()::int AS total_count
        FROM products p LEFT JOIN inventory_movements m ON m.product_id=p.id AND m.shop_id=p.shop_id
        WHERE p.shop_id=$1 AND p.archived_at IS NULL GROUP BY p.id
-       HAVING COALESCE(SUM(m.delta),0)<=p.reorder_threshold ORDER BY quantity,p.name LIMIT 100`,
+       HAVING COALESCE(SUM(m.delta),0)<=p.reorder_threshold ORDER BY quantity,p.name LIMIT 20`,
       [shopId],
     ),
     pool.query(
-      "SELECT id,reference,status,created_at FROM orders WHERE shop_id=$1 ORDER BY created_at DESC LIMIT 5",
+      "SELECT id,reference,status,created_at FROM orders WHERE shop_id=$1 ORDER BY created_at DESC LIMIT 20",
       [shopId],
     ),
     pool.query(
