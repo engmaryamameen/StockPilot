@@ -1,3 +1,5 @@
+import type { Permission } from "../shared/permissions";
+
 export type Me = {
   id: string;
   shopId: string;
@@ -6,6 +8,7 @@ export type Me = {
   avatarVersion?: number | null;
   shopName: string;
   currency: string;
+  permissions: Permission[];
 };
 export type Product = {
   id: string;
@@ -83,4 +86,5 @@ export type StaffMember = {
   email: string;
   role: "owner" | "staff";
   active: boolean;
+  permissions: Permission[];
 };

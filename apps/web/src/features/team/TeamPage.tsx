@@ -1,14 +1,30 @@
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { StaffMember } from "../../api/types";
+import { Modal } from "../../shared/ui";
+import { PermissionFields } from "./PermissionFields";
+import type { Permission } from "../../shared/permissions";
 export function TeamPage({
   staff,
   onInvite,
   onToggle,
+  onPermissions,
 }: {
   staff: StaffMember[];
   onInvite: () => void;
   onToggle: (member: StaffMember) => void;
+  onPermissions: (
+    member: StaffMember,
+    permissions: Permission[],
+  ) => Promise<boolean>;
 }) {
+  const [editing, setEditing] = useState<StaffMember | null>(null);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+  const [saving, setSaving] = useState(false);
+  function edit(member: StaffMember) {
+    setEditing(member);
+    setPermissions(member.permissions);
+  }
   return (
     <>
       <div className="page-heading page-heading--compact">
@@ -52,12 +68,12 @@ export function TeamPage({
                   </td>
                   <td>
                     {s.role === "staff" && (
-                      <button
-                        className="link-button"
-                        onClick={() => onToggle(s)}
-                      >
-                        {s.active ? "Deactivate" : "Reactivate"}
-                      </button>
+                      <div className="row-actions">
+                        <button onClick={() => edit(s)}>Permissions</button>
+                        <button onClick={() => onToggle(s)}>
+                          {s.active ? "Deactivate" : "Reactivate"}
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -86,6 +102,9 @@ export function TeamPage({
               </div>
               {member.role === "staff" && (
                 <div className="record-actions">
+                  <button className="secondary" onClick={() => edit(member)}>
+                    Permissions
+                  </button>
                   <button
                     className="secondary"
                     onClick={() => onToggle(member)}
@@ -98,6 +117,38 @@ export function TeamPage({
           ))}
         </div>
       </div>
+      {editing && (
+        <Modal
+          title={`Permissions · ${editing.name}`}
+          onClose={() => setEditing(null)}
+        >
+          <form
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (saving) return;
+              setSaving(true);
+              try {
+                if (await onPermissions(editing, permissions)) setEditing(null);
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            <PermissionFields value={permissions} onChange={setPermissions} />
+            <div className="form-actions">
+              <button
+                className="primary"
+                disabled={
+                  saving || permissions.join() === editing.permissions.join()
+                }
+                type="submit"
+              >
+                {saving ? "Saving…" : "Save permissions"}
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }

@@ -3,6 +3,7 @@ import { Boxes, LayoutDashboard } from "lucide-react";
 import { BasketIcon, ProductsIcon, TeamIcon } from "../shared/icons";
 import { ProfileMenu } from "../shared/ProfileMenu";
 import type { Me, Tab } from "../api/types";
+import { canOpenTab } from "../shared/permissions";
 
 export const workspaceNavigation = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -45,7 +46,7 @@ export function WorkspaceNavigation({
       <div className="nav-label">Workspace</div>
       <nav aria-label="Workspace">
         {workspaceNavigation
-          .filter((item) => item.key !== "team" || me.role === "owner")
+          .filter((item) => canOpenTab(me, item.key))
           .map(({ key, label, icon: Icon }) => (
             <button
               key={key}

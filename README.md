@@ -14,7 +14,7 @@ npm run db:migrate -w @stockpilot/api
 npm run dev
 ```
 
-Open http://localhost:5173. Create a shop and owner account. The API runs at http://localhost:4000 and Vite proxies `/api` to it. Add products, receive stock, create an order, and complete it. To invite staff, open **Team** and enter their email. With `MAIL_PROVIDER=smtp` and the SMTP settings in `.env`, StockPilot sends a branded invitation email. With `MAIL_PROVIDER=link`, it copies a link for local sharing.
+Open http://localhost:5173. Create a shop and owner account. The API runs at http://localhost:4000 and Vite proxies `/api` to it. Add products, receive stock, create an order, and complete it. To invite staff, open **Team**, enter their email, and choose their permissions. Existing staff permissions can also be changed there. With `MAIL_PROVIDER=smtp` and the SMTP settings in `.env`, StockPilot sends a branded invitation email. With `MAIL_PROVIDER=link`, it copies a link for local sharing.
 
 Optional fictional sample data: `npm run db:seed -w @stockpilot/api`, then sign in as `demo@stockpilot.local` with `demo-password-123`. The seed refuses to run with `NODE_ENV=production`.
 
@@ -37,7 +37,7 @@ Pull requests run formatting, type checks, a production build, and integration t
 Browser (React + TypeScript) -> REST API (Express + TypeScript) -> PostgreSQL
 ```
 
-The web app uses cookie based sessions. The API reloads active shop membership on **every request**; deactivating staff removes their access immediately. Every product, order, order item, and movement belongs to a shop. Product SKUs are unique per shop. Prices are stored as integer minor units, and order items snapshot names, SKUs, and prices so old orders do not change when products are edited or archived.
+The web app uses cookie based sessions. The API reloads active shop membership and permissions on **every request**; deactivating staff or changing grants takes effect immediately, including for existing sessions. The owner has full access. Staff grants cover overview, product viewing and management, stock history and recording, and order viewing and management. CSV exports and team management remain owner only. New invitations default to read access; existing staff retain their previous access after migration until an owner changes it. Every product, order, order item, and movement belongs to a shop. Product SKUs are unique per shop. Prices are stored as integer minor units, and order items snapshot names, SKUs, and prices so old orders do not change when products are edited or archived.
 
 The API and web app are organized by feature. API routes handle HTTP, schemas validate input, and services own database queries and business rules. The web app separates pages, forms, API types, shared UI, and the workspace shell. See [architecture](docs/architecture.md) for the boundaries and tradeoffs.
 
@@ -68,7 +68,7 @@ All request and response bodies are JSON unless otherwise noted. Error responses
 | GET              | `/api/export/products.csv`, `/api/export/orders.csv`        | Owner only CSV downloads                        |
 | GET, POST        | `/api/staff`, `/api/invitations`                            | Owner only team and invite management           |
 | POST             | `/api/invitations/accept`                                   | Create a staff account                          |
-| PATCH            | `/api/staff/:id`                                            | Owner deactivates or reactivates staff          |
+| PATCH            | `/api/staff/:id`                                            | Owner changes staff status or permissions       |
 
 For `POST /api/products`, send `name`, `sku`, `category`, `priceMinor`, `costMinor`, `reorderThreshold`, and optional `barcode`. For `POST /api/stock`, send `productId`, `kind`, `quantity`, `reason`, and `direction` for a correction. For `POST /api/orders`, send `customerName` and `items: [{productId, quantity}]`.
 

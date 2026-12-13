@@ -16,6 +16,7 @@ import {
 import type { Me, StaffMember, Tab } from "../api/types";
 import { ProfileMenu } from "../shared/ProfileMenu";
 import { WorkspaceSearch } from "../shared/WorkspaceSearch";
+import { canOpenTab } from "../shared/permissions";
 
 type Props = {
   me: Me;
@@ -62,9 +63,7 @@ export function WorkspaceShell({
     desktop.addEventListener("change", closeDrawer);
     return () => desktop.removeEventListener("change", closeDrawer);
   }, [onMobileNavChange]);
-  const items = workspaceNavigation.filter(
-    (item) => item.key !== "team" || me.role === "owner",
-  );
+  const items = workspaceNavigation.filter((item) => canOpenTab(me, item.key));
   const activeLabel =
     items.find((item) => item.key === activeTab)?.label ?? "Your profile";
   const navigate = (tab: Tab) => {
@@ -172,7 +171,7 @@ export function WorkspaceShell({
               </div>
             </div>
             <WorkspaceSearch
-              canManageTeam={me.role === "owner"}
+              me={me}
               onNavigate={navigate}
               onProductSearch={onProductSearch}
               onOrderSearch={onOrderSearch}

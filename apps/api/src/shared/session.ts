@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { pool } from "./db.js";
 import { env } from "./config.js";
 import { HttpError, type AuthenticatedRequest } from "./http.js";
+import type { Permission } from "./permissions.js";
 
 export type Actor = {
   id: string;
@@ -13,6 +14,7 @@ export type Actor = {
   name: string;
   shopName: string;
   currency: string;
+  permissions: Permission[];
 };
 
 export function actor(request: AuthenticatedRequest): Actor {
@@ -67,7 +69,7 @@ export async function loadSession(
   }
   try {
     const result = await pool.query(
-      "SELECT u.id,u.name,u.auth_version,u.avatar_updated_at,u.avatar_bytes IS NOT NULL AS has_avatar,m.shop_id,m.role,s.name AS shop_name,s.currency FROM shop_memberships m JOIN users u ON u.id=m.user_id JOIN shops s ON s.id=m.shop_id WHERE m.user_id=$1 AND m.shop_id=$2 AND m.active=true AND u.deactivated_at IS NULL AND u.auth_version=$3",
+      "SELECT u.id,u.name,u.auth_version,u.avatar_updated_at,u.avatar_bytes IS NOT NULL AS has_avatar,m.shop_id,m.role,m.permissions,s.name AS shop_name,s.currency FROM shop_memberships m JOIN users u ON u.id=m.user_id JOIN shops s ON s.id=m.shop_id WHERE m.user_id=$1 AND m.shop_id=$2 AND m.active=true AND u.deactivated_at IS NULL AND u.auth_version=$3",
       [decoded.userId, decoded.shopId, decoded.authVersion ?? 0],
     );
     if (result.rowCount) {
@@ -83,6 +85,7 @@ export async function loadSession(
         role: row.role,
         shopName: row.shop_name,
         currency: row.currency,
+        permissions: row.permissions,
       };
     }
     next();

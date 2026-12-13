@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { asyncRoute } from "../../shared/http.js";
 import { actor, owner } from "../../shared/session.js";
+import { requirePermission } from "../../shared/permissions.js";
 import { getDashboard } from "./service.js";
 import { ordersCsv, productsCsv } from "./exports.js";
 
@@ -19,7 +20,13 @@ router.get(
       dates.from ||
       new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10);
     const to = dates.to || new Date().toISOString().slice(0, 10);
-    response.json(await getDashboard(actor(request).shopId, from, to));
+    response.json(
+      await getDashboard(
+        requirePermission(actor(request), "dashboard.view").shopId,
+        from,
+        to,
+      ),
+    );
   }),
 );
 router.get(

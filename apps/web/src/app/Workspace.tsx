@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useToast } from "../shared/ToastProvider";
 import { api, send, request, ApiError } from "../api/client";
-import type { Me, Movement, Product, Tab } from "../api/types";
+import type { Me, Movement, Product, StaffMember, Tab } from "../api/types";
+import { can, canOpenTab, type Permission } from "../shared/permissions";
 import { StockPage } from "../features/inventory/StockPage";
 import { OrdersPage } from "../features/orders/OrdersPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
@@ -31,7 +32,12 @@ export function Workspace({
   onProfileUpdated: () => void;
   onAccountDeactivated: () => void;
 }) {
-  const [tab, setTab] = useState<Tab>("overview");
+  const [tab, setTab] = useState<Tab>(
+    () =>
+      (["overview", "products", "stock", "orders", "profile"] as Tab[]).find(
+        (item) => canOpenTab(me, item),
+      ) ?? "profile",
+  );
   const [error, setError] = useState("");
   const notify = useToast();
   const [dialog, setDialog] = useState<DialogKind>(null);
@@ -47,15 +53,19 @@ export function Workspace({
   const handleError = useCallback(
     (cause: unknown) => {
       if (cause instanceof ApiError && cause.status === 401) onSessionExpired();
-      else setError(errorMessage(cause));
+      else if (cause instanceof ApiError && cause.status === 403) {
+        void onProfileUpdated();
+        setError("Your shop access has changed. The page is updating.");
+      } else setError(errorMessage(cause));
     },
-    [onSessionExpired],
+    [onSessionExpired, onProfileUpdated],
   );
   const {
     products,
     orders,
     productOptions,
     dashboard,
+    stockMovements,
     staff,
     loading,
     productsPending,
@@ -71,6 +81,15 @@ export function Workspace({
     orderSearch,
     handleError,
   );
+
+  useEffect(() => {
+    if (!canOpenTab(me, tab))
+      setTab(
+        (["overview", "products", "stock", "orders", "profile"] as Tab[]).find(
+          (item) => canOpenTab(me, item),
+        ) ?? "profile",
+      );
+  }, [me, tab]);
 
   useEffect(() => {
     if (me && error && !dialog && !history) {
@@ -158,19 +177,19 @@ export function Workspace({
         mobileNavOpen={mobileNavOpen}
         onMobileNavChange={setMobileNavOpen}
         onNavigate={(next) => {
-          setTab(next);
+          if (canOpenTab(me, next)) setTab(next);
           setError("");
         }}
         onLogout={logout}
         onProductSearch={(query) => {
           setSearch(query);
           setProductPage(1);
-          setTab("products");
+          if (canOpenTab(me, "products")) setTab("products");
         }}
         onOrderSearch={(query) => {
           setOrderSearch(query);
           setOrderPage(1);
-          setTab("orders");
+          if (canOpenTab(me, "orders")) setTab("orders");
         }}
         staff={staff}
       >
@@ -183,8 +202,12 @@ export function Workspace({
             to={to}
             onFromChange={setFrom}
             onToChange={setTo}
-            onNavigate={setTab}
-            onNewOrder={() => setDialog("order")}
+            onNavigate={(next) => {
+              if (canOpenTab(me, next)) setTab(next);
+            }}
+            onNewOrder={
+              can(me, "orders.manage") ? () => setDialog("order") : undefined
+            }
           />
         )}
         {!loading && tab === "products" && (
@@ -207,8 +230,10 @@ export function Workspace({
         )}
         {!loading && tab === "stock" && (
           <StockPage
-            dashboard={dashboard}
-            onRecord={() => setDialog("stock")}
+            movements={dashboard?.recentMovements ?? stockMovements}
+            onRecord={
+              can(me, "stock.manage") ? () => setDialog("stock") : undefined
+            }
           />
         )}
         {!loading && tab === "orders" && (
@@ -254,6 +279,20 @@ export function Workspace({
                 member.active ? "Access removed" : "Access restored",
               )
             }
+            onPermissions={async (
+              member: StaffMember,
+              permissions: Permission[],
+            ) => {
+              try {
+                await send(`/staff/${member.id}`, { permissions }, "PATCH");
+                await refresh(true);
+                notify(`Permissions updated for ${member.name}`);
+                return true;
+              } catch (cause) {
+                handleError(cause);
+                return false;
+              }
+            }}
           />
         )}
         {tab === "profile" && (

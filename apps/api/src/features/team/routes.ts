@@ -22,7 +22,7 @@ router.post(
   asyncRoute(async (request, response) => {
     const invitation = await createInvitation(
       owner(request),
-      invitationInput.parse(request.body).email,
+      invitationInput.parse(request.body),
     );
     response.status(201).json(invitation);
   }),
@@ -42,7 +42,7 @@ router.patch(
       await setStaffAccess(
         owner(request),
         uuid.parse(request.params.id),
-        accessInput.parse(request.body).active,
+        accessInput.parse(request.body),
       ),
     );
   }),

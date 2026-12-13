@@ -1,13 +1,13 @@
 import { History, Plus } from "lucide-react";
-import type { Dashboard } from "../../api/types";
+import type { Movement } from "../../api/types";
 import { Empty } from "../../shared/ui";
 import { MovementPreview } from "../../shared/MovementPreview";
 export function StockPage({
-  dashboard,
+  movements,
   onRecord,
 }: {
-  dashboard: Dashboard | null;
-  onRecord: () => void;
+  movements: Movement[];
+  onRecord?: () => void;
 }) {
   return (
     <div className="stock-history-page">
@@ -17,9 +17,11 @@ export function StockPage({
           <h1>Stock history</h1>
           <p>Receive items and trace every change to your inventory.</p>
         </div>
-        <button className="primary" onClick={onRecord}>
-          <Plus size={18} /> Record stock
-        </button>
+        {onRecord && (
+          <button className="primary" onClick={onRecord}>
+            <Plus size={18} /> Record stock
+          </button>
+        )}
       </div>
       <div className="card stock-history-card">
         <div className="card-head">
@@ -28,8 +30,8 @@ export function StockPage({
             <p>Select a product on the Products page for its full history.</p>
           </div>
         </div>
-        {dashboard?.recentMovements.length ? (
-          <MovementPreview movements={dashboard.recentMovements} />
+        {movements.length ? (
+          <MovementPreview movements={movements} />
         ) : (
           <Empty
             icon={<History />}

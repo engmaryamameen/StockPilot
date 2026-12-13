@@ -18,6 +18,7 @@ import {
   StockFlowChart,
 } from "./DashboardCharts";
 import { MovementPreview } from "../../shared/MovementPreview";
+import { canOpenTab, can } from "../../shared/permissions";
 
 function ListSkeleton() {
   return (
@@ -53,7 +54,7 @@ export function OverviewPage({
   onFromChange: (date: string) => void;
   onToChange: (date: string) => void;
   onNavigate: (tab: Tab) => void;
-  onNewOrder: () => void;
+  onNewOrder?: () => void;
 }) {
   return (
     <div className="dashboard-overview">
@@ -71,9 +72,11 @@ export function OverviewPage({
           </h1>
           <p>Here’s what’s happening in your shop today.</p>
         </div>
-        <button className="primary" onClick={onNewOrder}>
-          <Plus size={18} /> New order
-        </button>
+        {onNewOrder && (
+          <button className="primary" onClick={onNewOrder}>
+            <Plus size={18} /> New order
+          </button>
+        )}
       </div>
       <div className="range">
         <span>Reporting period</span>
@@ -94,7 +97,9 @@ export function OverviewPage({
             value={fmt(dashboard?.summary.sales_minor || 0, me.currency)}
             note="Completed orders in range"
             color="mint"
-            onViewAll={() => onNavigate("orders")}
+            onViewAll={
+              can(me, "orders.view") ? () => onNavigate("orders") : undefined
+            }
           />
           <Stat
             icon={<BasketIcon />}
@@ -102,7 +107,9 @@ export function OverviewPage({
             value={dashboard?.summary.completed_orders || 0}
             note="In selected date range"
             color="blue"
-            onViewAll={() => onNavigate("orders")}
+            onViewAll={
+              can(me, "orders.view") ? () => onNavigate("orders") : undefined
+            }
           />
           <Stat
             icon={<TriangleAlert />}
@@ -110,7 +117,11 @@ export function OverviewPage({
             value={dashboard?.summary.low_stock_count || 0}
             note="At or below reorder level now"
             color="amber"
-            onViewAll={() => onNavigate("products")}
+            onViewAll={
+              can(me, "products.view")
+                ? () => onNavigate("products")
+                : undefined
+            }
           />
           <Stat
             icon={<BarChart3 />}
@@ -118,7 +129,9 @@ export function OverviewPage({
             value={dashboard?.summary.stock_change || 0}
             note="Units in selected range"
             color="purple"
-            onViewAll={() => onNavigate("stock")}
+            onViewAll={
+              can(me, "stock.view") ? () => onNavigate("stock") : undefined
+            }
           />
         </div>
       ) : (
@@ -166,12 +179,14 @@ export function OverviewPage({
               <h2>Low stock alerts</h2>
               <p>Products that need your attention</p>
             </div>
-            <button
-              className="text-button overview-action"
-              onClick={() => onNavigate("products")}
-            >
-              <span>View all</span> <ArrowRight size={16} />
-            </button>
+            {canOpenTab(me, "products") && (
+              <button
+                className="text-button overview-action"
+                onClick={() => onNavigate("products")}
+              >
+                <span>View all</span> <ArrowRight size={16} />
+              </button>
+            )}
           </div>
           {!dashboard ? (
             <ListSkeleton />
@@ -208,12 +223,14 @@ export function OverviewPage({
               <h2>Recent orders</h2>
               <p>Your latest customer orders</p>
             </div>
-            <button
-              className="text-button overview-action"
-              onClick={() => onNavigate("orders")}
-            >
-              <span>View all</span> <ArrowRight size={16} />
-            </button>
+            {canOpenTab(me, "orders") && (
+              <button
+                className="text-button overview-action"
+                onClick={() => onNavigate("orders")}
+              >
+                <span>View all</span> <ArrowRight size={16} />
+              </button>
+            )}
           </div>
           {!dashboard ? (
             <ListSkeleton />
@@ -251,12 +268,14 @@ export function OverviewPage({
             <h2>Recent stock activity</h2>
             <p>A clear trail of what changed and why</p>
           </div>
-          <button
-            className="text-button overview-action"
-            onClick={() => onNavigate("stock")}
-          >
-            <span>View history</span> <ArrowRight size={16} />
-          </button>
+          {canOpenTab(me, "stock") && (
+            <button
+              className="text-button overview-action"
+              onClick={() => onNavigate("stock")}
+            >
+              <span>View history</span> <ArrowRight size={16} />
+            </button>
+          )}
         </div>
         {!dashboard ? (
           <ListSkeleton />

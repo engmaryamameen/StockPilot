@@ -4,6 +4,7 @@ import type { Me, Order, Page } from "../../api/types";
 import { date, fmt } from "../../shared/format";
 import { Empty, Status } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
+import { can } from "../../shared/permissions";
 export function OrdersPage({
   me,
   orders,
@@ -43,9 +44,11 @@ export function OrdersPage({
               <Download size={17} /> Export CSV
             </button>
           )}
-          <button className="primary" onClick={onNewOrder}>
-            <Plus size={18} /> New order
-          </button>
+          {can(me, "orders.manage") && (
+            <button className="primary" onClick={onNewOrder}>
+              <Plus size={18} /> New order
+            </button>
+          )}
         </div>
       </div>
       <div className="card table-card">
@@ -99,14 +102,17 @@ export function OrdersPage({
                       </td>
                       <td>
                         <div className="row-actions">
-                          {o.status === "draft" && (
+                          {can(me, "orders.manage") && o.status === "draft" && (
                             <button onClick={() => onComplete(o)}>
                               Complete
                             </button>
                           )}
-                          {o.status !== "cancelled" && (
-                            <button onClick={() => onCancel(o)}>Cancel</button>
-                          )}
+                          {can(me, "orders.manage") &&
+                            o.status !== "cancelled" && (
+                              <button onClick={() => onCancel(o)}>
+                                Cancel
+                              </button>
+                            )}
                         </div>
                       </td>
                     </tr>
@@ -135,7 +141,7 @@ export function OrdersPage({
                       <strong>{fmt(o.total_minor, me.currency)}</strong>
                     </div>
                   </div>
-                  {o.status !== "cancelled" && (
+                  {can(me, "orders.manage") && o.status !== "cancelled" && (
                     <div className="record-actions">
                       {o.status === "draft" && (
                         <button

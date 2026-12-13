@@ -1,13 +1,21 @@
 import { useId, useState } from "react";
 import { ArrowRight, Mail } from "lucide-react";
 import { Field } from "../../shared/ui";
+import { PermissionFields } from "./PermissionFields";
+import {
+  defaultStaffPermissions,
+  type Permission,
+} from "../../shared/permissions";
 
 export function InviteForm({
   onSave,
 }: {
-  onSave: (v: { email: string }) => Promise<void>;
+  onSave: (v: { email: string; permissions: Permission[] }) => Promise<void>;
 }) {
   const [email, setEmail] = useState("");
+  const [permissions, setPermissions] = useState<Permission[]>(
+    defaultStaffPermissions,
+  );
   const [submitting, setSubmitting] = useState(false);
   const helpId = useId();
   return (
@@ -18,7 +26,7 @@ export function InviteForm({
         if (submitting) return;
         setSubmitting(true);
         try {
-          await onSave({ email: email.trim() });
+          await onSave({ email: email.trim(), permissions });
         } finally {
           setSubmitting(false);
         }
@@ -47,6 +55,7 @@ export function InviteForm({
           placeholder="staff@example.com"
         />
       </Field>
+      <PermissionFields value={permissions} onChange={setPermissions} />
       <div className="form-actions invite-actions">
         <span>Only the shop owner can send invitations.</span>
         <button className="primary" type="submit" disabled={submitting}>
