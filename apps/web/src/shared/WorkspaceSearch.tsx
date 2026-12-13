@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   Command,
   LayoutDashboard,
   Search,
+  SearchX,
   X,
 } from "lucide-react";
 import { api } from "../api/client";
@@ -60,6 +61,7 @@ export function WorkspaceSearch({
   onOrderSearch,
   staff,
 }: Props) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
@@ -102,6 +104,15 @@ export function WorkspaceSearch({
           .toLowerCase()
           .includes(term.toLowerCase())),
   );
+  const noMatches =
+    Boolean(term) &&
+    !waitingForResults &&
+    !searching &&
+    !failed &&
+    pages.length === 0 &&
+    visibleProducts.length === 0 &&
+    visibleOrders.length === 0 &&
+    people.length === 0;
 
   useEffect(() => {
     const openWithShortcut = (event: KeyboardEvent) => {
@@ -212,6 +223,7 @@ export function WorkspaceSearch({
           <div className="workspace-search-input-wrap">
             <Search size={21} aria-hidden="true" />
             <input
+              ref={searchInputRef}
               autoFocus
               aria-label="Search workspace"
               placeholder="Search pages, products, orders, or team…"
@@ -234,7 +246,9 @@ export function WorkspaceSearch({
               <X size={19} />
             </Dialog.Close>
           </div>
-          <div className="workspace-search-results">
+          <div
+            className={`workspace-search-results${noMatches ? " is-empty" : ""}`}
+          >
             {pages.length > 0 && (
               <section aria-label="Pages">
                 <h3>Pages</h3>
@@ -384,19 +398,27 @@ export function WorkspaceSearch({
                 Product and order matches are temporarily unavailable.
               </p>
             )}
-            {term &&
-              !waitingForResults &&
-              !searching &&
-              !failed &&
-              pages.length === 0 &&
-              visibleProducts.length === 0 &&
-              visibleOrders.length === 0 &&
-              people.length === 0 && (
-                <p className="workspace-search-status" role="status">
-                  No matches for “{term}”. Try a page, product name, SKU, order
-                  reference, or team member.
+            {noMatches && (
+              <div className="workspace-search-empty" role="status">
+                <span className="search-empty-icon" aria-hidden="true">
+                  <SearchX size={26} strokeWidth={1.7} />
+                </span>
+                <h3>No results for “{term}”</h3>
+                <p>
+                  Try a page, product name, SKU, order reference, or team
+                  member.
                 </p>
-              )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  Clear search
+                </button>
+              </div>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>
