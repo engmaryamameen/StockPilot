@@ -59,12 +59,6 @@
   transform: translateX(-50%);
   animation: search-in var(--motion-base) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.workspace-search-panel::before {
-  content: "";
-  height: 3px;
-  flex: none;
-  background: linear-gradient(90deg, var(--color-brand), #b4daba 54%, #b3a2d5);
-}
 .workspace-search-panel[data-state="closed"] {
   animation: search-out var(--motion-fast) ease-in;
 }
