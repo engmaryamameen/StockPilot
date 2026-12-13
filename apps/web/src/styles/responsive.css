@@ -68,7 +68,7 @@
     width: 100vw;
     max-height: 90dvh;
     overflow-y: auto;
-    padding: 18px 20px calc(20px + env(safe-area-inset-bottom));
+    padding: 12px 20px calc(20px + env(safe-area-inset-bottom));
     border-radius: 22px 22px 0 0;
     transform: none;
     animation: sheet-in var(--motion-base) cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -76,15 +76,50 @@
   .date-sheet[data-state="closed"] {
     animation: sheet-out var(--motion-fast) ease-in;
   }
+  .date-sheet-heading {
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+  .date-sheet-heading h2 {
+    font-size: 20px;
+  }
+  .date-range-summary {
+    font-size: 12px;
+  }
+  .date-sheet-heading-actions {
+    gap: 4px;
+  }
+  .date-sheet-heading-actions .primary {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .date-sheet-heading-actions .icon {
+    width: 36px;
+    height: 36px;
+  }
   .date-sheet-body {
     display: block;
   }
   .date-presets {
-    flex-direction: row;
-    flex-wrap: wrap;
-    padding: 0 0 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-line);
+    gap: 4px;
+  }
+  .date-preset-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .date-presets button {
+    padding-inline: 4px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .date-presets button[aria-pressed="true"]::before {
+    top: auto;
+    bottom: 3px;
+    left: 50%;
+    width: 22px;
+    height: 2px;
+    transform: translateX(-50%);
   }
   .calendar-months {
     grid-template-columns: minmax(0, 1fr);
@@ -207,6 +242,9 @@
   }
 }
 @media (max-width: 360px) {
+  .date-sheet-heading h2 {
+    font-size: 18px;
+  }
   .topbar {
     padding-inline: 10px;
     gap: 5px;

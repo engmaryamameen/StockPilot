@@ -375,7 +375,7 @@ textarea:focus-visible,
   width: min(1050px, calc(100vw - 32px));
   max-height: 90dvh;
   overflow-y: auto;
-  padding: 28px 30px;
+  padding: 18px 26px 24px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
@@ -391,12 +391,29 @@ textarea:focus-visible,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+.date-sheet-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
 }
 .date-sheet-heading h2 {
   margin: 0;
   font: 800 23px var(--font-display);
+}
+.date-range-summary {
+  display: block;
+  margin-top: 5px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.date-sheet-heading-actions .primary {
+  min-height: 40px;
 }
 .date-sheet-body {
   display: grid;
@@ -408,25 +425,46 @@ textarea:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
-  padding-right: 20px;
-  border-right: 1px solid var(--color-line);
+  gap: 10px;
+}
+.date-presets-label {
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.date-preset-options {
+  display: grid;
+  gap: 2px;
 }
 .date-presets button {
-  min-height: 46px;
-  padding: 9px 14px;
-  border: 1px solid var(--color-line);
-  border-radius: 7px;
-  background: var(--color-surface);
+  position: relative;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
   color: var(--color-ink);
   font-size: 14px;
-  transition:
-    color var(--motion-fast),
-    border-color var(--motion-fast);
+  text-align: left;
+  transition: color var(--motion-fast);
 }
 .date-presets button:hover {
-  border-color: var(--color-brand);
   color: var(--color-brand-hover);
+}
+.date-presets button[aria-pressed="true"] {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+.date-presets button[aria-pressed="true"]::before {
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
 }
 .calendar-months {
   display: grid;
@@ -521,17 +559,4 @@ textarea:focus-visible,
   height: 4px;
   border-radius: 50%;
   background: currentColor;
-}
-.date-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  border-top: 1px solid var(--color-line);
-  padding-top: 12px;
-  color: var(--color-muted);
-  font-size: 12px;
-}
-.date-actions .primary {
-  min-height: 38px;
 }

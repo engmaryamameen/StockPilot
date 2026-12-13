@@ -23,6 +23,32 @@ function initialMonths(from: string, to: string): [Date, Date] {
   return [first < right ? first : addMonths(right, -1), right];
 }
 
+const presets = [
+  { key: "today", label: "Today" },
+  { key: "yesterday", label: "Yesterday" },
+  { key: "last7", label: "Last 7 days" },
+  { key: "last30", label: "Last 30 days" },
+  { key: "thisMonth", label: "This month" },
+  { key: "last90", label: "Last 90 days" },
+] as const;
+
+type PresetKey = (typeof presets)[number]["key"];
+
+function presetRange(key: PresetKey, today: string) {
+  const end = parseDateKey(today);
+  const start = parseDateKey(today);
+  if (key === "yesterday") {
+    start.setDate(start.getDate() - 1);
+    end.setDate(end.getDate() - 1);
+  } else if (key === "thisMonth") {
+    start.setDate(1);
+  } else if (key !== "today") {
+    const days = { last7: 7, last30: 30, last90: 90 }[key];
+    start.setDate(start.getDate() - days + 1);
+  }
+  return { start: dateKey(start), end: dateKey(end) };
+}
+
 export function DateRangeControl({
   from,
   to,
@@ -62,12 +88,6 @@ export function DateRangeControl({
     onChange(start, end);
     setOpen(false);
   }
-  function preset(days: number) {
-    const end = new Date();
-    const start = new Date();
-    start.setDate(end.getDate() - days + 1);
-    apply(dateKey(start), dateKey(end));
-  }
   function select(date: string) {
     setRange((current) => {
       if (!current.start || current.end) return { start: date, end: "" };
@@ -106,22 +126,48 @@ export function DateRangeControl({
         <Dialog.Overlay className="modal-backdrop" />
         <Dialog.Content className="date-sheet" aria-describedby={undefined}>
           <div className="date-sheet-heading">
-            <Dialog.Title>Reporting period</Dialog.Title>
-            <Dialog.Close className="icon" aria-label="Close date range">
-              <X size={20} />
-            </Dialog.Close>
+            <div className="date-sheet-heading-copy">
+              <Dialog.Title>Reporting period</Dialog.Title>
+              <span className="date-range-summary" aria-live="polite">
+                {range.start
+                  ? `${displayDate(range.start)} – ${range.end ? displayDate(range.end) : "Select an end date"}`
+                  : "Select a start date"}
+              </span>
+            </div>
+            <div className="date-sheet-heading-actions">
+              <button
+                type="button"
+                className="primary"
+                disabled={!range.start || !range.end}
+                onClick={() => apply(range.start, range.end)}
+              >
+                Apply
+              </button>
+              <Dialog.Close className="icon" aria-label="Close date range">
+                <X size={20} />
+              </Dialog.Close>
+            </div>
           </div>
           <div className="date-sheet-body">
             <div className="date-presets" aria-label="Date range presets">
-              <button type="button" onClick={() => preset(1)}>
-                Today
-              </button>
-              <button type="button" onClick={() => preset(7)}>
-                Last 7 days
-              </button>
-              <button type="button" onClick={() => preset(30)}>
-                Last 30 days
-              </button>
+              <span className="date-presets-label">Quick ranges</span>
+              <div className="date-preset-options">
+                {presets.map(({ key, label }) => {
+                  const dates = presetRange(key, today);
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-pressed={
+                        range.start === dates.start && range.end === dates.end
+                      }
+                      onClick={() => apply(dates.start, dates.end)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
             <div
               className="calendar-months"
@@ -153,20 +199,6 @@ export function DateRangeControl({
                 </div>
               ))}
             </div>
-          </div>
-          <div className="date-actions">
-            <span aria-live="polite">
-              {range.start ? displayDate(range.start) : "Select a start date"}
-              {range.end ? ` – ${displayDate(range.end)}` : ""}
-            </span>
-            <button
-              type="button"
-              className="primary"
-              disabled={!range.start || !range.end}
-              onClick={() => apply(range.start, range.end)}
-            >
-              Apply
-            </button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
