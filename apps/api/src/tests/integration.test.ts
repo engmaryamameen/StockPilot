@@ -519,11 +519,12 @@ test("shop records are isolated and deactivated staff lose access", async () => 
     ).status,
     404,
   );
+  const invitedEmail = `staff-${randomUUID()}@example.test`;
   const invite = await request<{ inviteUrl: string; emailSent: boolean }>(
     "/invitations",
     "POST",
     {
-      email: `staff-${randomUUID()}@example.test`,
+      email: invitedEmail,
       permissions: [
         "dashboard.view",
         "products.view",
@@ -538,11 +539,23 @@ test("shop records are isolated and deactivated staff lose access", async () => 
   );
   assert.equal(invite.status, 201);
   assert.equal(invite.body.emailSent, false);
+  assert.equal(
+    (
+      await request(
+        "/invitations",
+        "POST",
+        { email: invitedEmail, permissions: ["dashboard.view"] },
+        firstShop,
+      )
+    ).status,
+    201,
+  );
   const pending = await request<
     { email: string; created_at: string; expires_at: string }[]
   >("/invitations", "GET", undefined, firstShop);
   assert.equal(pending.status, 200);
   assert.equal(pending.body.length, 1);
+  assert.equal(pending.body[0].email, invitedEmail);
   assert.equal("token_hash" in pending.body[0], false);
   assert.deepEqual(
     (await request<unknown[]>("/invitations", "GET", undefined, secondShop))
