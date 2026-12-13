@@ -144,8 +144,11 @@
   }
 }
 @keyframes toast-progress {
-  to {
+  from {
     transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 @media (max-width: 700px) {

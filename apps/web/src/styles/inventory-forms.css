@@ -165,10 +165,42 @@
 }
 
 .permission-choice input {
+  appearance: none;
+  position: relative;
   width: 18px;
   height: 18px;
   margin: 2px 0 0;
-  accent-color: var(--color-brand);
+  border: 1.5px solid var(--color-soft);
+  border-radius: 5px;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) ease,
+    background-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+.permission-choice input:checked {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-on-brand);
+}
+.permission-choice input:checked::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  width: 5px;
+  height: 9px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.permission-choice:hover input {
+  border-color: var(--color-brand);
+}
+.permission-choice input:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 22%, transparent);
 }
 
 .permission-choice span {
