@@ -135,6 +135,113 @@ async function quantity(cookie: string, productId: string) {
   return result.body.items.find((item) => item.id === productId)?.quantity;
 }
 
+test("dashboard charts reconcile with sales and stock totals and isolate shops", async () => {
+  const firstShop = await owner();
+  const secondShop = await owner();
+  const item = await product(firstShop);
+  await receive(firstShop, item.id, 3);
+  const completed = await draft(firstShop, item.id);
+  await draft(firstShop, item.id);
+  assert.equal(
+    (
+      await request(
+        `/orders/${completed}/complete`,
+        "POST",
+        undefined,
+        firstShop,
+      )
+    ).status,
+    200,
+  );
+
+  const today = new Date().toISOString().slice(0, 10);
+  const path = `/dashboard?from=${today}&to=${today}`;
+  type DashboardResult = {
+    summary: {
+      sales_minor: string;
+      completed_orders: number;
+      stock_change: number;
+      low_stock_count: number;
+    };
+    orderStatus: { draft: number; completed: number; cancelled: number };
+    trend: {
+      from: string;
+      to: string;
+      sales_minor: string;
+      completed_orders: number;
+      received_units: number;
+      removed_units: number;
+    }[];
+  };
+  const first = await request<DashboardResult>(
+    path,
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(first.status, 200);
+  assert.deepEqual(first.body.orderStatus, {
+    draft: 1,
+    completed: 1,
+    cancelled: 0,
+  });
+  assert.equal(first.body.trend.length, 1);
+  assert.equal(first.body.trend[0].from, today);
+  assert.equal(first.body.trend[0].to, today);
+  assert.equal(first.body.trend[0].sales_minor, "1250");
+  assert.equal(first.body.trend[0].completed_orders, 1);
+  assert.equal(first.body.trend[0].received_units, 3);
+  assert.equal(first.body.trend[0].removed_units, 1);
+  assert.equal(first.body.summary.sales_minor, first.body.trend[0].sales_minor);
+  assert.equal(
+    first.body.summary.completed_orders,
+    first.body.trend[0].completed_orders,
+  );
+  assert.equal(first.body.summary.stock_change, 2);
+  assert.equal(first.body.summary.low_stock_count, 0);
+
+  const thirtyDaysAgo = new Date(Date.now() - 29 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const grouped = await request<DashboardResult>(
+    `/dashboard?from=${thirtyDaysAgo}&to=${today}`,
+    "GET",
+    undefined,
+    firstShop,
+  );
+  assert.equal(grouped.status, 200);
+  assert.equal(grouped.body.trend.length, 8);
+  assert.equal(
+    grouped.body.trend.reduce(
+      (sum, point) => sum + Number(point.sales_minor),
+      0,
+    ),
+    Number(grouped.body.summary.sales_minor),
+  );
+  assert.equal(
+    grouped.body.trend.reduce(
+      (sum, point) => sum + point.received_units - point.removed_units,
+      0,
+    ),
+    grouped.body.summary.stock_change,
+  );
+
+  const second = await request<DashboardResult>(
+    path,
+    "GET",
+    undefined,
+    secondShop,
+  );
+  assert.equal(second.status, 200);
+  assert.equal(second.body.summary.sales_minor, "0");
+  assert.deepEqual(second.body.orderStatus, {
+    draft: 0,
+    completed: 0,
+    cancelled: 0,
+  });
+  assert.equal(second.body.trend[0].received_units, 0);
+});
+
 test("only one simultaneous sale can take the last unit", async () => {
   const cookie = await owner();
   const item = await product(cookie);

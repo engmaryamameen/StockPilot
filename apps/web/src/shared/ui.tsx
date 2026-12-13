@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef } from "react";
-import { ArrowDownLeft, ArrowUpRight, X } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Movement } from "../api/types";
 import { date } from "./format";
@@ -10,19 +10,28 @@ export function Stat({
   value,
   note,
   color,
+  onViewAll,
 }: {
   icon: React.ReactNode;
   label: string;
   value: string | number;
   note: string;
   color: string;
+  onViewAll?: () => void;
 }) {
   return (
     <div className="stat card">
       <div className={"stat-icon " + color}>{icon}</div>
       <div className="stat-label">{label}</div>
       <strong>{value}</strong>
-      <small>{note}</small>
+      <div className="stat-foot">
+        <small>{note}</small>
+        {onViewAll && (
+          <button type="button" className="stat-link" onClick={onViewAll}>
+            View all <ArrowRight size={14} aria-hidden="true" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
