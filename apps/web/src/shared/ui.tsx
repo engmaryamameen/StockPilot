@@ -81,11 +81,13 @@ export function Modal({
   onClose,
   children,
   error,
+  className,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   error?: string;
+  className?: string;
 }) {
   const titleId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -113,7 +115,7 @@ export function Modal({
         <Dialog.Overlay className="modal-backdrop" />
         <Dialog.Content
           ref={contentRef}
-          className="modal"
+          className={`modal app-modal${className ? ` ${className}` : ""}`}
           aria-labelledby={titleId}
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
@@ -132,12 +134,14 @@ export function Modal({
               <X size={20} />
             </Dialog.Close>
           </div>
-          {error && (
-            <div className="alert error" role="alert">
-              {error}
-            </div>
-          )}
-          {children}
+          <div className="modal-body">
+            {error && (
+              <div className="alert error" role="alert">
+                {error}
+              </div>
+            )}
+            {children}
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

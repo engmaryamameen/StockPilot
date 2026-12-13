@@ -16,6 +16,13 @@ export function StockForm({
     [quantity, setQuantity] = useState("1"),
     [direction, setDirection] = useState("increase"),
     [reason, setReason] = useState("");
+  const removesStock =
+    kind === "sale" ||
+    kind === "damaged" ||
+    (kind === "correction" && direction === "decrease");
+  const change = Math.max(0, Number(quantity) || 0);
+  const nextQuantity =
+    (product?.quantity || 0) + (removesStock ? -change : change);
   return (
     <form
       className="stock-change-form"
@@ -30,6 +37,9 @@ export function StockForm({
         });
       }}
     >
+      <p className="stock-form-intro">
+        Record why the quantity changed. Every entry appears in stock history.
+      </p>
       <ProductSelect
         label="Product"
         value={product}
@@ -54,6 +64,7 @@ export function StockForm({
             required
             type="number"
             min="1"
+            max="1000000"
             step="1"
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
@@ -71,16 +82,47 @@ export function StockForm({
           ]}
         />
       )}
+      <div className="stock-preview" aria-live="polite">
+        <div>
+          <span>Available now</span>
+          <strong>{product?.quantity ?? "—"}</strong>
+        </div>
+        <span className="stock-preview-arrow" aria-hidden="true">
+          →
+        </span>
+        <div>
+          <span>After this change</span>
+          <strong className={nextQuantity < 0 ? "stock-preview-error" : ""}>
+            {product && change > 0 ? nextQuantity : "—"}
+          </strong>
+        </div>
+        <small>{product?.unit || "units"}</small>
+      </div>
+      {nextQuantity < 0 && (
+        <p className="form-error" role="alert">
+          Only {product?.quantity ?? 0} {product?.unit || "units"} available.
+          Reduce the quantity or choose another change type.
+        </p>
+      )}
       <Field label="Reason or supplier note">
         <textarea
           required
+          maxLength={500}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Why did this stock change?"
+          placeholder={
+            kind === "received"
+              ? "e.g. Delivery from supplier"
+              : "Why did this stock change?"
+          }
         />
       </Field>
       <div className="form-actions">
-        <button className="primary" type="submit">
+        <button
+          className="primary"
+          type="submit"
+          disabled={!product || nextQuantity < 0}
+        >
           Record change
         </button>
       </div>

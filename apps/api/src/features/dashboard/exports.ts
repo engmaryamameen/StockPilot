@@ -5,6 +5,11 @@ type ProductExportRow = {
   sku: string;
   name: string;
   category: string;
+  description: string;
+  brand: string;
+  unit: string;
+  supplier: string;
+  storage_location: string;
   price_minor: number;
   cost_minor: number;
   quantity: number;
@@ -34,6 +39,11 @@ export async function productsCsv(shopId: string): Promise<string> {
       "SKU",
       "Name",
       "Category",
+      "Description",
+      "Brand",
+      "Unit",
+      "Supplier",
+      "Storage location",
       "Price minor",
       "Cost minor",
       "Quantity",
@@ -45,6 +55,11 @@ export async function productsCsv(shopId: string): Promise<string> {
       p.sku,
       p.name,
       p.category,
+      p.description,
+      p.brand,
+      p.unit,
+      p.supplier,
+      p.storage_location,
       p.price_minor,
       p.cost_minor,
       p.quantity,

@@ -643,6 +643,20 @@
     padding: 15px 20px calc(16px + env(safe-area-inset-bottom));
     background: var(--color-surface);
   }
+  .app-modal {
+    padding: 0;
+  }
+  .app-modal::before {
+    flex: none;
+    margin: 15px auto 0;
+  }
+  .app-modal .modal-head {
+    margin: 0;
+    padding: 8px 20px 10px;
+  }
+  .app-modal .modal-body {
+    padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+  }
   .select-sheet-backdrop {
     z-index: 50;
   }
