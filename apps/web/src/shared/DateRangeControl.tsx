@@ -1,5 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { CalendarIcon } from "./icons";
 import { useState } from "react";
 import { DayPicker, type DateRange } from "react-day-picker";
 
@@ -41,7 +42,7 @@ export function DateRangeControl({
         className="date-trigger"
         aria-label="Choose reporting date range"
       >
-        <CalendarDays size={18} />
+        <CalendarIcon size={18} />
         <span>
           {displayDate(from)} – {displayDate(to)}
         </span>

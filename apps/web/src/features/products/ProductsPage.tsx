@@ -1,4 +1,5 @@
-import { Download, Package, Plus, Search } from "lucide-react";
+import { Download, Plus } from "lucide-react";
+import { ProductsIcon } from "../../shared/icons";
 import type { Me, Page, Product } from "../../api/types";
 import { fmt } from "../../shared/format";
 import { Empty } from "../../shared/ui";
@@ -8,7 +9,8 @@ export function ProductsPage({
   products,
   pagination,
   search,
-  onSearch,
+  pending,
+  onClearSearch,
   onPageChange,
   onExport,
   onAdd,
@@ -19,7 +21,8 @@ export function ProductsPage({
   products: Product[];
   pagination: Page<Product>;
   search: string;
-  onSearch: (value: string) => void;
+  pending: boolean;
+  onClearSearch: () => void;
   onPageChange: (page: number) => void;
   onExport: () => void;
   onAdd: () => void;
@@ -46,19 +49,29 @@ export function ProductsPage({
         </div>
       </div>
       <div className="card table-card">
-        <div className="toolbar">
-          <div className="search">
-            <Search size={18} />
-            <input
-              aria-label="Search products"
-              placeholder="Search by name, SKU, or category"
-              value={search}
-              onChange={(e) => onSearch(e.target.value)}
-            />
-          </div>
-          <span className="count">{pagination.total} products</span>
+        <div className="toolbar product-results-toolbar">
+          <span className="count" aria-live="polite">
+            {pending ? (
+              "Searching products…"
+            ) : (
+              <>
+                {pagination.total}{" "}
+                {pagination.total === 1 ? "product" : "products"}
+                {search && <> matching “{search}”</>}
+              </>
+            )}
+          </span>
+          {search && (
+            <button className="text-button" onClick={onClearSearch}>
+              Clear search
+            </button>
+          )}
         </div>
-        {products.length ? (
+        {pending ? (
+          <div className="product-search-pending" role="status">
+            Finding matching products…
+          </div>
+        ) : products.length ? (
           <>
             <div className="table-wrap">
               <table>
@@ -79,7 +92,7 @@ export function ProductsPage({
                       <td>
                         <div className="table-product">
                           <span className="product-icon">
-                            <Package size={17} />
+                            <ProductsIcon size={17} />
                           </span>
                           <strong>{p.name}</strong>
                         </div>
@@ -113,7 +126,7 @@ export function ProductsPage({
                 <article className="mobile-record" key={p.id}>
                   <div className="record-title">
                     <span className="product-icon">
-                      <Package size={19} />
+                      <ProductsIcon size={19} />
                     </span>
                     <div>
                       <strong>{p.name}</strong>
@@ -154,7 +167,7 @@ export function ProductsPage({
           </>
         ) : (
           <Empty
-            icon={<Package />}
+            icon={<ProductsIcon />}
             title={search ? "No products match" : "No products yet"}
             text={
               search

@@ -2,11 +2,8 @@ import {
   ArrowRight,
   BarChart3,
   Boxes,
-  ClipboardList,
   History,
-  Package,
   Plus,
-  ShoppingBag,
   TrendingUp,
   TriangleAlert,
 } from "lucide-react";
@@ -14,6 +11,7 @@ import type { Dashboard, Me, Tab } from "../../api/types";
 import { date, fmt } from "../../shared/format";
 import { Empty, MovementRow, Stat, Status } from "../../shared/ui";
 import { DateRangeControl } from "../../shared/DateRangeControl";
+import { BasketIcon, ProductsIcon } from "../../shared/icons";
 export function OverviewPage({
   me,
   dashboard,
@@ -73,7 +71,7 @@ export function OverviewPage({
           color="mint"
         />
         <Stat
-          icon={<ShoppingBag />}
+          icon={<BasketIcon />}
           label="Orders completed"
           value={dashboard?.summary.completed_orders || 0}
           note="In selected date range"
@@ -113,7 +111,7 @@ export function OverviewPage({
               {dashboard.lowStock.slice(0, 5).map((p) => (
                 <div className="list-row" key={p.id}>
                   <span className="product-icon">
-                    <Package size={18} />
+                    <ProductsIcon size={18} />
                   </span>
                   <div className="row-main">
                     <strong>{p.name}</strong>
@@ -149,7 +147,7 @@ export function OverviewPage({
               {dashboard.recentOrders.map((o) => (
                 <div className="list-row" key={o.id}>
                   <span className="product-icon blue">
-                    <ClipboardList size={18} />
+                    <BasketIcon size={18} />
                   </span>
                   <div className="row-main">
                     <strong>{o.reference}</strong>
@@ -161,7 +159,7 @@ export function OverviewPage({
             </div>
           ) : (
             <Empty
-              icon={<ShoppingBag />}
+              icon={<BasketIcon />}
               title="No orders yet"
               text="Create your first order to see it here."
             />

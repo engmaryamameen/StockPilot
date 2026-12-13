@@ -33,6 +33,7 @@ export function Workspace({
   const [selected, setSelected] = useState<Product | null>(null);
   const [history, setHistory] = useState<Movement[] | null>(null);
   const [search, setSearch] = useState("");
+  const [orderSearch, setOrderSearch] = useState("");
   const [productPage, setProductPage] = useState(1);
   const [orderPage, setOrderPage] = useState(1);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -52,6 +53,8 @@ export function Workspace({
     dashboard,
     staff,
     loading,
+    productsPending,
+    ordersPending,
     refresh,
   } = useWorkspaceData(
     me,
@@ -60,6 +63,7 @@ export function Workspace({
     productPage,
     orderPage,
     search,
+    orderSearch,
     handleError,
   );
 
@@ -146,6 +150,17 @@ export function Workspace({
           setError("");
         }}
         onLogout={logout}
+        onProductSearch={(query) => {
+          setSearch(query);
+          setProductPage(1);
+          setTab("products");
+        }}
+        onOrderSearch={(query) => {
+          setOrderSearch(query);
+          setOrderPage(1);
+          setTab("orders");
+        }}
+        staff={staff}
       >
         {loading && <PageLoading />}
         {!loading && tab === "overview" && (
@@ -166,8 +181,9 @@ export function Workspace({
             products={products.items}
             pagination={products}
             search={search}
-            onSearch={(value) => {
-              setSearch(value);
+            pending={productsPending}
+            onClearSearch={() => {
+              setSearch("");
               setProductPage(1);
             }}
             onPageChange={setProductPage}
@@ -188,6 +204,12 @@ export function Workspace({
             me={me}
             orders={orders.items}
             pagination={orders}
+            search={orderSearch}
+            pending={ordersPending}
+            onClearSearch={() => {
+              setOrderSearch("");
+              setOrderPage(1);
+            }}
             onPageChange={setOrderPage}
             onExport={() => exportFile("orders")}
             onNewOrder={() => setDialog("order")}
