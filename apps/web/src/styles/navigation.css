@@ -15,7 +15,8 @@
 .desktop-sidebar {
   background: linear-gradient(
     180deg,
-    var(--color-ambient) 0%,
+    color-mix(in srgb, var(--color-ambient) 55%, var(--color-canvas)) 0%,
+    color-mix(in srgb, var(--color-ambient) 25%, var(--color-canvas)) 52%,
     var(--color-canvas) 100%
   );
 }
