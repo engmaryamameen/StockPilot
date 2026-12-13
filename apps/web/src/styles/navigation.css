@@ -12,6 +12,14 @@
   background: transparent;
   transition: width var(--motion-base) cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+.desktop-sidebar {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-ambient) 55%, var(--color-canvas)) 0%,
+    color-mix(in srgb, var(--color-ambient) 25%, var(--color-canvas)) 52%,
+    var(--color-canvas) 100%
+  );
+}
 .brand {
   min-height: 76px;
   display: flex;
