@@ -136,6 +136,94 @@ async function quantity(cookie: string, productId: string) {
   return result.body.items.find((item) => item.id === productId)?.quantity;
 }
 
+test("product details and opening stock persist without bypassing the ledger", async () => {
+  const cookie = await owner();
+  const sku = `BOX-${randomUUID()}`;
+  const created = await request<{
+    id: string;
+    quantity: number;
+    description: string;
+    brand: string;
+    unit: string;
+    supplier: string;
+    storage_location: string;
+  }>(
+    "/products",
+    "POST",
+    {
+      name: "Storage box",
+      sku,
+      barcode: "8901234567890",
+      category: "Home",
+      brand: "Acme",
+      description: "Clear lid, medium size",
+      unit: "box",
+      supplier: "Local wholesaler",
+      storageLocation: "Aisle 2",
+      priceMinor: 1200,
+      costMinor: 700,
+      reorderThreshold: 3,
+      initialQuantity: 8,
+    },
+    cookie,
+  );
+  assert.equal(created.status, 201);
+  assert.equal(created.body.quantity, 8);
+  assert.equal(created.body.description, "Clear lid, medium size");
+  assert.equal(created.body.brand, "Acme");
+  assert.equal(created.body.unit, "box");
+  assert.equal(created.body.supplier, "Local wholesaler");
+  assert.equal(created.body.storage_location, "Aisle 2");
+  assert.equal(await quantity(cookie, created.body.id), 8);
+
+  const history = await request<{ delta: number; reason: string }[]>(
+    `/products/${created.body.id}/history`,
+    "GET",
+    undefined,
+    cookie,
+  );
+  assert.equal(history.status, 200);
+  assert.equal(history.body.length, 1);
+  assert.equal(history.body[0].delta, 8);
+  assert.equal(history.body[0].reason, "Opening stock");
+
+  const updatedInput = {
+    name: "Storage box",
+    sku,
+    barcode: "8901234567890",
+    category: "Home",
+    brand: "Acme",
+    description: "Clear lid, large size",
+    unit: "box",
+    supplier: "New wholesaler",
+    storageLocation: "Aisle 3",
+    priceMinor: 1400,
+    costMinor: 700,
+    reorderThreshold: 3,
+  };
+  const updated = await request<{ description: string; supplier: string }>(
+    `/products/${created.body.id}`,
+    "PATCH",
+    updatedInput,
+    cookie,
+  );
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.description, "Clear lid, large size");
+  assert.equal(updated.body.supplier, "New wholesaler");
+  assert.equal(await quantity(cookie, created.body.id), 8);
+  assert.equal(
+    (
+      await request(
+        `/products/${created.body.id}`,
+        "PATCH",
+        { ...updatedInput, unit: "pack" },
+        cookie,
+      )
+    ).status,
+    409,
+  );
+});
+
 test("dashboard charts reconcile with sales and stock totals and isolate shops", async () => {
   const firstShop = await owner();
   const secondShop = await owner();

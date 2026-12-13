@@ -1,10 +1,13 @@
 import type { z } from "zod";
-import { pool } from "../../shared/db.js";
+import { pool, transaction } from "../../shared/db.js";
 import { HttpError } from "../../shared/http.js";
-import { productInput } from "./schema.js";
+import type { Actor } from "../../shared/session.js";
+import { insertMovement } from "../inventory/service.js";
+import { createProductInput, productInput } from "./schema.js";
 import { pageResult, type PageQuery } from "../../shared/pagination.js";
 
 type ProductInput = z.infer<typeof productInput>;
+type CreateProductInput = z.infer<typeof createProductInput>;
 
 export async function listProducts(
   shopId: string,
@@ -13,7 +16,7 @@ export async function listProducts(
   page: PageQuery,
 ) {
   const filter = `p.shop_id=$1 AND ($2::boolean OR p.archived_at IS NULL)
-       AND (p.name ILIKE $3 OR p.sku ILIKE $3 OR p.category ILIKE $3)`;
+       AND (p.name ILIKE $3 OR p.sku ILIKE $3 OR p.category ILIKE $3 OR p.brand ILIKE $3 OR p.barcode ILIKE $3)`;
   const params = [shopId, includeArchived, `%${search}%`];
   const [count, result] = await Promise.all([
     pool.query<{ total: number }>(
@@ -32,21 +35,41 @@ export async function listProducts(
   return pageResult(result.rows, count.rows[0].total, page);
 }
 
-export async function createProduct(shopId: string, input: ProductInput) {
-  const result = await pool.query(
-    "INSERT INTO products(shop_id,name,sku,category,price_minor,cost_minor,reorder_threshold,barcode) VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *",
-    [
-      shopId,
-      input.name,
-      input.sku,
-      input.category,
-      input.priceMinor,
-      input.costMinor,
-      input.reorderThreshold,
-      input.barcode || null,
-    ],
-  );
-  return result.rows[0];
+export async function createProduct(actor: Actor, input: CreateProductInput) {
+  return transaction(async (client) => {
+    const result = await client.query(
+      `INSERT INTO products
+       (shop_id,name,sku,category,description,brand,unit,supplier,storage_location,price_minor,cost_minor,reorder_threshold,barcode)
+       VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
+      [
+        actor.shopId,
+        input.name,
+        input.sku,
+        input.category,
+        input.description,
+        input.brand,
+        input.unit,
+        input.supplier,
+        input.storageLocation,
+        input.priceMinor,
+        input.costMinor,
+        input.reorderThreshold,
+        input.barcode || null,
+      ],
+    );
+    const product = result.rows[0];
+    if (input.initialQuantity > 0) {
+      await insertMovement(client, {
+        shopId: actor.shopId,
+        productId: product.id,
+        actorId: actor.id,
+        kind: "received",
+        delta: input.initialQuantity,
+        reason: "Opening stock",
+      });
+    }
+    return { ...product, quantity: input.initialQuantity };
+  });
 }
 
 export async function updateProduct(
@@ -54,22 +77,44 @@ export async function updateProduct(
   id: string,
   input: ProductInput,
 ) {
-  const result = await pool.query(
-    "UPDATE products SET name=$3,sku=$4,category=$5,price_minor=$6,cost_minor=$7,reorder_threshold=$8,barcode=$9 WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL RETURNING *",
-    [
-      id,
-      shopId,
-      input.name,
-      input.sku,
-      input.category,
-      input.priceMinor,
-      input.costMinor,
-      input.reorderThreshold,
-      input.barcode || null,
-    ],
-  );
-  if (!result.rowCount) throw new HttpError(404, "Product not found");
-  return result.rows[0];
+  return transaction(async (client) => {
+    const existing = await client.query<{ unit: string }>(
+      "SELECT unit FROM products WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL FOR UPDATE",
+      [id, shopId],
+    );
+    if (!existing.rowCount) throw new HttpError(404, "Product not found");
+    if (existing.rows[0].unit !== input.unit) {
+      const movements = await client.query(
+        "SELECT 1 FROM inventory_movements WHERE product_id=$1 AND shop_id=$2 LIMIT 1",
+        [id, shopId],
+      );
+      if (movements.rowCount)
+        throw new HttpError(409, "The unit cannot change after stock activity");
+    }
+
+    const result = await client.query(
+      `UPDATE products SET name=$3,sku=$4,category=$5,description=$6,brand=$7,unit=$8,supplier=$9,
+       storage_location=$10,price_minor=$11,cost_minor=$12,reorder_threshold=$13,barcode=$14
+       WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL RETURNING *`,
+      [
+        id,
+        shopId,
+        input.name,
+        input.sku,
+        input.category,
+        input.description,
+        input.brand,
+        input.unit,
+        input.supplier,
+        input.storageLocation,
+        input.priceMinor,
+        input.costMinor,
+        input.reorderThreshold,
+        input.barcode || null,
+      ],
+    );
+    return result.rows[0];
+  });
 }
 
 export async function archiveProduct(shopId: string, id: string) {

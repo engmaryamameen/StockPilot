@@ -12,6 +12,11 @@ export type Product = {
   name: string;
   sku: string;
   category: string;
+  description: string;
+  brand: string;
+  unit: string;
+  supplier: string;
+  storage_location: string;
   price_minor: number;
   cost_minor: number;
   reorder_threshold: number;

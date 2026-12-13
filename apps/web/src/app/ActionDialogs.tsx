@@ -39,6 +39,13 @@ export function ActionDialogs({
       {kind && (
         <Modal
           error={error}
+          className={
+            kind === "product"
+              ? "product-modal"
+              : kind === "stock"
+                ? "stock-modal"
+                : undefined
+          }
           title={
             {
               product: selected ? "Edit product" : "Add product",

@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { asyncRoute, uuid } from "../../shared/http.js";
 import { actor } from "../../shared/session.js";
-import { productInput } from "./schema.js";
+import { createProductInput, productInput } from "./schema.js";
 import { pageQuery } from "../../shared/pagination.js";
 import {
   archiveProduct,
@@ -35,8 +35,8 @@ router.post(
       .status(201)
       .json(
         await createProduct(
-          actor(request).shopId,
-          productInput.parse(request.body),
+          actor(request),
+          createProductInput.parse(request.body),
         ),
       );
   }),

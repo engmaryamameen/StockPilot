@@ -558,15 +558,37 @@ td strong {
   animation: modal-out var(--motion-fast) ease-in;
 }
 .modal-head {
+  position: sticky;
+  top: -26px;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 23px;
+  margin: -26px -26px 23px;
+  padding: 20px 26px 14px;
+  background: var(--color-surface);
 }
 .modal-head h2 {
   margin: 0;
   font: 800 21px var(--font-display);
+}
+.app-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+.app-modal .modal-head {
+  position: static;
+  flex: none;
+  margin: 0;
+}
+.app-modal .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 26px 26px;
+  overscroll-behavior: contain;
 }
 .icon {
   display: grid;
