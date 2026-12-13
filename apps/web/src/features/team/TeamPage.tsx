@@ -11,7 +11,7 @@ export function TeamPage({
 }) {
   return (
     <>
-      <div className="page-heading">
+      <div className="page-heading page-heading--compact">
         <div>
           <div className="eyebrow">PEOPLE & ACCESS</div>
           <h1>Team</h1>
