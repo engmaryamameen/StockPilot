@@ -4,7 +4,7 @@
 
 **Know what's on your shelves.** StockPilot keeps a small shop's products, stock movements, and orders in one place. Every quantity has a history: a receipt, sale, return, damage report, or correction.
 
-[![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![Verify](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml)
+[![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![Verify](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml) · [MIT license](LICENSE)
 
 This is a working portfolio build for a general small shop.
 
@@ -69,10 +69,6 @@ npm test
 
 API tests require PostgreSQL and the `DATABASE_URL` in `.env`; they create isolated test shops. GitHub Actions runs formatting, types, build, and integration tests on pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and PR workflow.
 
-## Deployment and project status
+## Deployment
 
-The [deployment handoff](docs/deployment.md) covers PostgreSQL, HTTPS, SMTP, migrations, and release checks. There is **no hosted demo yet**. The two shop interviews and real-user tests in the [discovery notes](docs/discovery.md) remain open; local and automated checks do not replace them.
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+The [deployment guide](docs/deployment.md) covers PostgreSQL, HTTPS, SMTP, migrations, and release checks. Shop research is tracked in the [discovery notes](docs/discovery.md).
