@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { useToast } from "../shared/ToastProvider";
 import { api, send } from "../api/client";
 import type { Me, Movement, Product, Tab } from "../api/types";
 import { Auth } from "../features/auth/Auth";
@@ -23,7 +23,7 @@ export function App() {
   const [loadingSession, setLoadingSession] = useState(true);
   const [tab, setTab] = useState<Tab>("overview");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const notify = useToast();
   const [dialog, setDialog] = useState<DialogKind>(null);
   const [selected, setSelected] = useState<Product | null>(null);
   const [history, setHistory] = useState<Movement[] | null>(null);
@@ -50,15 +50,27 @@ export function App() {
       .finally(() => setLoadingSession(false));
   }, []);
 
+  useEffect(() => {
+    if (me && error && !dialog && !history) {
+      notify(error, "error");
+      setError("");
+    }
+  }, [me, error, dialog, history, notify]);
+
   async function run(action: () => Promise<unknown>, successMessage: string) {
     setError("");
     try {
       await action();
-      setNotice(successMessage);
+      notify(successMessage);
       setDialog(null);
       setSelected(null);
       setHistory(null);
-      await refresh(true);
+      await refresh(true).catch(() => {
+        notify(
+          "Your change was saved, but the view could not refresh. Reload to see the latest data.",
+          "error",
+        );
+      });
     } catch (cause) {
       setError(errorMessage(cause));
     }
@@ -79,7 +91,7 @@ export function App() {
     try {
       await api("/auth/logout", { method: "POST" });
       setMe(null);
-      setNotice("");
+      notify("You’re signed out. See you next time.");
       setError("");
     } catch (cause) {
       setError(errorMessage(cause));
@@ -92,11 +104,34 @@ export function App() {
     setDialog("product");
   }
 
-  const exportFile = (kind: "products" | "orders") => {
-    window.location.href = `/api/export/${kind}.csv`;
+  const exportFile = async (kind: "products" | "orders") => {
+    try {
+      const response = await fetch(`/api/export/${kind}.csv`);
+      if (!response.ok)
+        throw new Error("The export could not be prepared. Please try again.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${kind}.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify(`Your ${kind} CSV is ready. Check your downloads.`);
+    } catch (cause) {
+      notify(errorMessage(cause), "error");
+    }
   };
   if (loadingSession) return <div className="loading">Loading StockPilot…</div>;
-  if (!me) return <Auth onSuccess={setMe} error={error} setError={setError} />;
+  if (!me)
+    return (
+      <Auth
+        onSuccess={(user, message) => {
+          setMe(user);
+          notify(message);
+        }}
+        error={error}
+        setError={setError}
+      />
+    );
 
   return (
     <>
@@ -112,22 +147,6 @@ export function App() {
         }}
         onLogout={logout}
       >
-        {error && (
-          <div className="alert error">
-            {error}
-            <button aria-label="Dismiss error" onClick={() => setError("")}>
-              <X size={16} />
-            </button>
-          </div>
-        )}
-        {notice && (
-          <div className="alert success">
-            {notice}
-            <button aria-label="Dismiss notice" onClick={() => setNotice("")}>
-              <X size={16} />
-            </button>
-          </div>
-        )}
         {loading && <PageLoading />}
         {!loading && tab === "overview" && (
           <OverviewPage

@@ -12,7 +12,7 @@ export function Auth({
   error,
   setError,
 }: {
-  onSuccess: (m: Me) => void;
+  onSuccess: (m: Me, message: string) => void;
   error: string;
   setError: (v: string) => void;
 }) {
@@ -45,7 +45,15 @@ export function Auth({
           currency,
         });
       else await send("/invitations/accept", { token: invite, name, password });
-      onSuccess(await api<Me>("/me"));
+      const user = await api<Me>("/me");
+      onSuccess(
+        user,
+        mode === "login"
+          ? `Welcome back, ${user.name.split(" ")[0]}! Your shop is ready.`
+          : mode === "register"
+            ? `Welcome to StockPilot! ${user.shopName} is ready for your first product.`
+            : `You’re in! Welcome to ${user.shopName}.`,
+      );
       history.replaceState({}, "", location.pathname);
     } catch (e) {
       setError(errorMessage(e));
