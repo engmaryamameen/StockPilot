@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   ArrowRight,
@@ -6,6 +6,7 @@ import {
   Command,
   LayoutDashboard,
   Search,
+  SearchX,
   X,
 } from "lucide-react";
 import { api } from "../api/client";
@@ -53,6 +54,23 @@ type Props = {
   staff: StaffMember[];
 };
 
+function SearchResultSkeleton({ label }: { label: string }) {
+  return (
+    <section className="workspace-search-skeleton" aria-hidden="true">
+      <h3>{label}</h3>
+      {[0, 1].map((item) => (
+        <div className="workspace-search-result" key={item}>
+          <span className="search-result-icon skeleton" />
+          <span className="search-skeleton-copy">
+            <span className="skeleton" />
+            <span className="skeleton" />
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function WorkspaceSearch({
   canManageTeam,
   onNavigate,
@@ -60,13 +78,33 @@ export function WorkspaceSearch({
   onOrderSearch,
   staff,
 }: Props) {
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [resultsFor, setResultsFor] = useState("");
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
   const term = query.trim();
+  const normalizedTerm = term.toLocaleLowerCase();
+  const visibleProducts =
+    resultsFor === term
+      ? products.filter((product) =>
+          `${product.name} ${product.sku} ${product.category}`
+            .toLocaleLowerCase()
+            .includes(normalizedTerm),
+        )
+      : [];
+  const visibleOrders =
+    resultsFor === term
+      ? orders.filter((order) =>
+          `${order.reference} ${order.customer_name || ""}`
+            .toLocaleLowerCase()
+            .includes(normalizedTerm),
+        )
+      : [];
+  const waitingForResults = Boolean(term) && resultsFor !== term;
   const people =
     canManageTeam && term
       ? staff.filter((person) =>
@@ -83,6 +121,15 @@ export function WorkspaceSearch({
           .toLowerCase()
           .includes(term.toLowerCase())),
   );
+  const noMatches =
+    Boolean(term) &&
+    !waitingForResults &&
+    !searching &&
+    !failed &&
+    pages.length === 0 &&
+    visibleProducts.length === 0 &&
+    visibleOrders.length === 0 &&
+    people.length === 0;
 
   useEffect(() => {
     const openWithShortcut = (event: KeyboardEvent) => {
@@ -99,6 +146,7 @@ export function WorkspaceSearch({
     if (!open || !term) {
       setProducts([]);
       setOrders([]);
+      setResultsFor("");
       setSearching(false);
       setFailed(false);
       return;
@@ -123,11 +171,13 @@ export function WorkspaceSearch({
           if (controller.signal.aborted) return;
           setProducts(productPage.items);
           setOrders(orderPage.items);
+          setResultsFor(term);
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           setProducts([]);
           setOrders([]);
+          setResultsFor(term);
           setFailed(true);
           console.error("Workspace search failed", error);
         })
@@ -190,6 +240,7 @@ export function WorkspaceSearch({
           <div className="workspace-search-input-wrap">
             <Search size={21} aria-hidden="true" />
             <input
+              ref={searchInputRef}
               autoFocus
               aria-label="Search workspace"
               placeholder="Search pages, products, orders, or team…"
@@ -199,9 +250,10 @@ export function WorkspaceSearch({
                 if (event.key !== "Enter") return;
                 event.preventDefault();
                 if (pages.length) goTo(pages[0].tab);
-                else if (orders.length) showOrders(orders[0].reference);
-                else if (products.length) showProducts(products[0].name);
-                else if (term) showProducts();
+                else if (visibleOrders.length)
+                  showOrders(visibleOrders[0].reference);
+                else if (visibleProducts.length)
+                  showProducts(visibleProducts[0].name);
               }}
             />
             <Dialog.Close
@@ -211,7 +263,9 @@ export function WorkspaceSearch({
               <X size={19} />
             </Dialog.Close>
           </div>
-          <div className="workspace-search-results">
+          <div
+            className={`workspace-search-results${noMatches ? " is-empty" : ""}`}
+          >
             {pages.length > 0 && (
               <section aria-label="Pages">
                 <h3>Pages</h3>
@@ -237,10 +291,10 @@ export function WorkspaceSearch({
                 ))}
               </section>
             )}
-            {term && (
+            {term && visibleProducts.length > 0 && (
               <section aria-label="Products">
                 <h3>Products</h3>
-                {products.map((product) => (
+                {visibleProducts.map((product) => (
                   <button
                     key={product.id}
                     className="workspace-search-result"
@@ -281,10 +335,10 @@ export function WorkspaceSearch({
                 </button>
               </section>
             )}
-            {term && (
+            {term && visibleOrders.length > 0 && (
               <section aria-label="Orders">
                 <h3>Orders</h3>
-                {orders.map((order) => (
+                {visibleOrders.map((order) => (
                   <button
                     key={order.id}
                     className="workspace-search-result"
@@ -351,15 +405,40 @@ export function WorkspaceSearch({
                 ))}
               </section>
             )}
-            {searching && (
-              <p className="workspace-search-status" role="status">
-                Searching workspace…
-              </p>
+            {(waitingForResults || searching) && !failed && (
+              <>
+                <p className="sr-only" role="status">
+                  Searching workspace…
+                </p>
+                <SearchResultSkeleton label="Products" />
+                <SearchResultSkeleton label="Orders" />
+              </>
             )}
             {failed && (
               <p className="workspace-search-status" role="status">
                 Product and order matches are temporarily unavailable.
               </p>
+            )}
+            {noMatches && (
+              <div className="workspace-search-empty" role="status">
+                <span className="search-empty-icon" aria-hidden="true">
+                  <SearchX size={26} strokeWidth={1.7} />
+                </span>
+                <h3>No results for “{term}”</h3>
+                <p>
+                  Try a page, product name, SKU, order reference, or team
+                  member.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                >
+                  Clear search
+                </button>
+              </div>
             )}
           </div>
         </Dialog.Content>

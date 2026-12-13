@@ -24,6 +24,7 @@ export function ProfileMenu({
   const [profileOpen, setProfileOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const firstName = me.name.trim().split(/\s+/)[0] || me.name;
   useEffect(() => {
     if (collapsed) setExpanded(false);
   }, [collapsed]);
@@ -88,7 +89,7 @@ export function ProfileMenu({
                 <span className="top-avatar" aria-hidden="true">
                   {me.name[0].toUpperCase()}
                 </span>
-                <span className="profile-trigger-name">{me.name}</span>
+                <span className="profile-trigger-name">Hello, {firstName}</span>
                 <ChevronDown
                   className="profile-chevron"
                   size={16}
@@ -102,8 +103,6 @@ export function ProfileMenu({
                   sideOffset={8}
                   collisionPadding={12}
                 >
-                  <AccountHeading me={me} />
-                  <DropdownMenu.Separator />
                   <DropdownMenu.Item
                     className="profile-menu-item"
                     onSelect={() => setProfileOpen(true)}
@@ -153,7 +152,6 @@ export function ProfileMenu({
                       <X size={20} />
                     </Dialog.Close>
                   </div>
-                  <AccountHeading me={me} />
                   <div className="account-sheet-actions">
                     <button
                       className="profile-menu-item"
@@ -214,21 +212,5 @@ export function ProfileMenu({
         </Modal>
       )}
     </>
-  );
-}
-
-function AccountHeading({ me }: { me: Me }) {
-  return (
-    <div className="profile-menu-heading">
-      <span className="profile-menu-avatar" aria-hidden="true">
-        {me.name[0].toUpperCase()}
-      </span>
-      <span>
-        <strong>{me.name}</strong>
-        <small>
-          {me.role} · {me.shopName}
-        </small>
-      </span>
-    </div>
   );
 }
