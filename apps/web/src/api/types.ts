@@ -52,7 +52,21 @@ export type Dashboard = {
     sales_minor: string;
     completed_orders: number;
     stock_change: number;
+    low_stock_count: number;
   };
+  orderStatus: {
+    draft: number;
+    completed: number;
+    cancelled: number;
+  };
+  trend: {
+    from: string;
+    to: string;
+    sales_minor: string;
+    completed_orders: number;
+    received_units: number;
+    removed_units: number;
+  }[];
 };
 export type Tab = "overview" | "products" | "stock" | "orders" | "team";
 

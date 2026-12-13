@@ -4,9 +4,25 @@ import { HttpError } from "../../shared/http.js";
 export async function getDashboard(shopId: string, from: string, to: string) {
   if (from > to)
     throw new HttpError(400, "Start date must come before end date");
-  const [lowStock, recentOrders, recentMovements, summary] = await Promise.all([
+  const day = 86_400_000;
+  const start = Date.parse(`${from}T00:00:00Z`);
+  const days = Math.round((Date.parse(`${to}T00:00:00Z`) - start) / day) + 1;
+  const buckets = Math.min(days, 8);
+  const trendParams = [shopId, from, to, buckets, days];
+  const bucketFor = (column: string) =>
+    `LEAST($4::int - 1, FLOOR(((${column}::date - $2::date)::numeric * $4::numeric) / $5::numeric)::int)`;
+  const [
+    lowStock,
+    recentOrders,
+    recentMovements,
+    summary,
+    salesTrend,
+    orderStatus,
+    stockTrend,
+  ] = await Promise.all([
     pool.query(
-      `SELECT p.id,p.name,p.sku,p.reorder_threshold,COALESCE(SUM(m.delta),0)::int AS quantity
+      `SELECT p.id,p.name,p.sku,p.reorder_threshold,COALESCE(SUM(m.delta),0)::int AS quantity,
+              COUNT(*) OVER()::int AS total_count
        FROM products p LEFT JOIN inventory_movements m ON m.product_id=p.id AND m.shop_id=p.shop_id
        WHERE p.shop_id=$1 AND p.archived_at IS NULL GROUP BY p.id
        HAVING COALESCE(SUM(m.delta),0)<=p.reorder_threshold ORDER BY quantity,p.name LIMIT 100`,
@@ -29,13 +45,75 @@ export async function getDashboard(shopId: string, from: string, to: string) {
        (SELECT COALESCE(SUM(delta),0)::int FROM inventory_movements WHERE shop_id=$1 AND created_at >= $2::date AND created_at < ($3::date + interval '1 day')) AS stock_change`,
       [shopId, from, to],
     ),
+    pool.query<{
+      bucket: number;
+      sales_minor: string;
+      completed_orders: number;
+    }>(
+      `WITH completed AS (
+         SELECT o.id,o.completed_at,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::bigint AS total_minor
+         FROM orders o JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id
+         WHERE o.shop_id=$1 AND o.status='completed'
+           AND o.completed_at >= $2::date AND o.completed_at < ($3::date + interval '1 day')
+         GROUP BY o.id
+       )
+       SELECT ${bucketFor("completed_at")} AS bucket,
+              SUM(total_minor)::bigint AS sales_minor,COUNT(*)::int AS completed_orders
+       FROM completed GROUP BY bucket`,
+      trendParams,
+    ),
+    pool.query<{ status: string; count: number }>(
+      `SELECT status,COUNT(*)::int AS count FROM orders
+       WHERE shop_id=$1 AND created_at >= $2::date
+         AND created_at < ($3::date + interval '1 day') GROUP BY status`,
+      [shopId, from, to],
+    ),
+    pool.query<{
+      bucket: number;
+      received_units: number;
+      removed_units: number;
+    }>(
+      `SELECT ${bucketFor("created_at")} AS bucket,
+              COALESCE(SUM(GREATEST(delta,0)),0)::int AS received_units,
+              COALESCE(SUM(ABS(LEAST(delta,0))),0)::int AS removed_units
+       FROM inventory_movements WHERE shop_id=$1
+         AND created_at >= $2::date AND created_at < ($3::date + interval '1 day')
+       GROUP BY bucket`,
+      trendParams,
+    ),
   ]);
+  const salesByBucket = new Map(
+    salesTrend.rows.map((row) => [row.bucket, row]),
+  );
+  const stockByBucket = new Map(
+    stockTrend.rows.map((row) => [row.bucket, row]),
+  );
+  const isoDay = (offset: number) =>
+    new Date(start + offset * day).toISOString().slice(0, 10);
   return {
     from,
     to,
     lowStock: lowStock.rows,
     recentOrders: recentOrders.rows,
     recentMovements: recentMovements.rows,
-    summary: summary.rows[0],
+    summary: {
+      ...summary.rows[0],
+      low_stock_count: lowStock.rows[0]?.total_count ?? 0,
+    },
+    orderStatus: {
+      draft: orderStatus.rows.find((row) => row.status === "draft")?.count ?? 0,
+      completed:
+        orderStatus.rows.find((row) => row.status === "completed")?.count ?? 0,
+      cancelled:
+        orderStatus.rows.find((row) => row.status === "cancelled")?.count ?? 0,
+    },
+    trend: Array.from({ length: buckets }, (_, index) => ({
+      from: isoDay(Math.ceil((index * days) / buckets)),
+      to: isoDay(Math.ceil(((index + 1) * days) / buckets) - 1),
+      sales_minor: salesByBucket.get(index)?.sales_minor ?? "0",
+      completed_orders: salesByBucket.get(index)?.completed_orders ?? 0,
+      received_units: stockByBucket.get(index)?.received_units ?? 0,
+      removed_units: stockByBucket.get(index)?.removed_units ?? 0,
+    })),
   };
 }

@@ -142,7 +142,7 @@ export function Workspace({
       <WorkspaceShell
         me={me}
         activeTab={tab}
-        lowStockCount={dashboard?.lowStock.length ?? 0}
+        lowStockCount={dashboard?.summary.low_stock_count ?? 0}
         mobileNavOpen={mobileNavOpen}
         onMobileNavChange={setMobileNavOpen}
         onNavigate={(next) => {
