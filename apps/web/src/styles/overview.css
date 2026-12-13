@@ -125,6 +125,60 @@
   padding-top: 0;
   line-height: 1.35;
 }
+.dashboard-overview .section-grid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: 14px;
+}
+.dashboard-overview .section-grid .card-head,
+.dashboard-overview .wide .card-head {
+  border-bottom: 0;
+  padding: 18px 20px 10px;
+}
+.dashboard-overview .section-grid .list,
+.dashboard-overview .wide .list {
+  padding: 0 20px 8px;
+}
+.dashboard-overview .wide {
+  margin-top: 14px;
+}
+.dashboard-overview .overview-action {
+  transition: color var(--motion-fast) ease;
+}
+.dashboard-overview .overview-action:hover {
+  text-decoration: none;
+}
+.dashboard-overview .overview-action span {
+  position: relative;
+}
+.dashboard-overview .overview-action span::after {
+  position: absolute;
+  right: 0;
+  bottom: -3px;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion-fast) ease;
+}
+.dashboard-overview .overview-action:is(:hover, :focus-visible) span::after {
+  transform: scaleX(1);
+}
+.dashboard-overview .overview-action svg {
+  transition: transform var(--motion-fast) ease;
+}
+.dashboard-overview .overview-action:is(:hover, :focus-visible) svg {
+  transform: translateX(3px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-overview .overview-action,
+  .dashboard-overview .overview-action span::after,
+  .dashboard-overview .overview-action svg {
+    transition: none;
+  }
+}
 .dashboard-overview .stat-link {
   display: inline-flex;
   align-items: center;
@@ -502,6 +556,9 @@
   white-space: nowrap;
 }
 @media (max-width: 1150px) {
+  .dashboard-overview .section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .dashboard-chart-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

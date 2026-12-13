@@ -166,17 +166,17 @@ export function OverviewPage({
               <p>Products that need your attention</p>
             </div>
             <button
-              className="text-button"
+              className="text-button overview-action"
               onClick={() => onNavigate("products")}
             >
-              View all <ArrowRight size={16} />
+              <span>View all</span> <ArrowRight size={16} />
             </button>
           </div>
           {!dashboard ? (
             <ListSkeleton />
           ) : dashboard.lowStock.length ? (
             <div className="list">
-              {dashboard.lowStock.slice(0, 5).map((p) => (
+              {dashboard.lowStock.map((p) => (
                 <div className="list-row" key={p.id}>
                   <span className="product-icon">
                     <ProductsIcon size={18} />
@@ -204,10 +204,10 @@ export function OverviewPage({
               <p>Your latest customer orders</p>
             </div>
             <button
-              className="text-button"
+              className="text-button overview-action"
               onClick={() => onNavigate("orders")}
             >
-              View all <ArrowRight size={16} />
+              <span>View all</span> <ArrowRight size={16} />
             </button>
           </div>
           {!dashboard ? (
@@ -242,8 +242,11 @@ export function OverviewPage({
             <h2>Recent stock activity</h2>
             <p>A clear trail of what changed and why</p>
           </div>
-          <button className="text-button" onClick={() => onNavigate("stock")}>
-            View history <ArrowRight size={16} />
+          <button
+            className="text-button overview-action"
+            onClick={() => onNavigate("stock")}
+          >
+            <span>View history</span> <ArrowRight size={16} />
           </button>
         </div>
         {!dashboard ? (
