@@ -175,6 +175,19 @@
   .topbar-search-trigger > span {
     display: none;
   }
+  .topbar-search-trigger:hover {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--color-brand);
+  }
+  .topbar-search-trigger:focus-visible {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
   :root[data-theme="dark"] .topbar-search-trigger {
     background: transparent;
   }
