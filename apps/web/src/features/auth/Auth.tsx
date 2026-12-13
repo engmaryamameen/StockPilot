@@ -25,9 +25,11 @@ export function Auth({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [currency, setCurrency] = useState("");
+  const [accountReady, setAccountReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     setError("");
     if (mode === "register" && !currency) {
       setError("Choose a currency for your shop.");
@@ -35,16 +37,20 @@ export function Auth({
     }
     setBusy(true);
     try {
-      if (mode === "login") await send("/auth/login", { email, password });
-      else if (mode === "register")
-        await send("/auth/register", {
-          shopName,
-          name,
-          email,
-          password,
-          currency,
-        });
-      else await send("/invitations/accept", { token: invite, name, password });
+      if (!accountReady) {
+        if (mode === "login") await send("/auth/login", { email, password });
+        else if (mode === "register")
+          await send("/auth/register", {
+            shopName,
+            name,
+            email,
+            password,
+            currency,
+          });
+        else
+          await send("/invitations/accept", { token: invite, name, password });
+        setAccountReady(true);
+      }
       const user = await api<Me>("/me");
       onSuccess(
         user,
@@ -125,81 +131,105 @@ export function Auth({
                 {error}
               </div>
             )}
-            {mode !== "login" && (
+            <fieldset className="auth-fields" disabled={busy || accountReady}>
+              {mode !== "login" && (
+                <AuthField
+                  label="Your name"
+                  value={name}
+                  onChange={setName}
+                  placeholder="Your full name"
+                  autoComplete="name"
+                />
+              )}
+              {mode === "register" && (
+                <AuthField
+                  label="Shop name"
+                  value={shopName}
+                  onChange={setShopName}
+                  placeholder="Your shop name"
+                  autoComplete="organization"
+                />
+              )}
+              {mode !== "invite" && (
+                <AuthField
+                  label="Email address"
+                  value={email}
+                  onChange={setEmail}
+                  placeholder="you@example.com"
+                  type="email"
+                  autoComplete="email"
+                />
+              )}
               <AuthField
-                label="Your name"
-                value={name}
-                onChange={setName}
-                placeholder="Your full name"
-                autoComplete="name"
+                label="Password"
+                value={password}
+                onChange={setPassword}
+                placeholder={
+                  mode === "login"
+                    ? "Enter your password"
+                    : "At least 8 characters"
+                }
+                type="password"
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                minLength={mode === "login" ? undefined : 8}
               />
-            )}
-            {mode === "register" && (
-              <AuthField
-                label="Shop name"
-                value={shopName}
-                onChange={setShopName}
-                placeholder="Your shop name"
-                autoComplete="organization"
-              />
-            )}
-            {mode !== "invite" && (
-              <AuthField
-                label="Email address"
-                value={email}
-                onChange={setEmail}
-                placeholder="you@example.com"
-                type="email"
-                autoComplete="email"
-              />
-            )}
-            <AuthField
-              label="Password"
-              value={password}
-              onChange={setPassword}
-              placeholder={
-                mode === "login"
-                  ? "Enter your password"
-                  : "At least 8 characters"
-              }
-              type="password"
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              minLength={mode === "login" ? undefined : 8}
-            />
-            {mode === "register" && (
-              <SelectControl
-                label="Currency"
-                value={currency}
-                onChange={setCurrency}
-                options={currencyOptions}
-                searchable
-                required
-              />
+              {mode === "register" && (
+                <SelectControl
+                  label="Currency"
+                  value={currency}
+                  onChange={setCurrency}
+                  options={currencyOptions}
+                  searchable
+                  required
+                />
+              )}
+            </fieldset>
+            {accountReady && (
+              <p className="form-hint">
+                Your account is verified. If the connection was interrupted,
+                continue to load your shop.
+              </p>
             )}
             <button className="primary auth-submit" disabled={busy}>
               {busy
                 ? "Please wait…"
-                : mode === "login"
-                  ? "Sign in"
-                  : mode === "register"
-                    ? "Create shop"
-                    : "Accept invite"}{" "}
+                : accountReady
+                  ? "Continue to your shop"
+                  : mode === "login"
+                    ? "Sign in"
+                    : mode === "register"
+                      ? "Create shop"
+                      : "Accept invite"}{" "}
               <ArrowRight size={18} />
             </button>
             <div className="auth-toggle">
               {mode === "login" ? (
                 <>
                   New to StockPilot?{" "}
-                  <button type="button" onClick={() => setMode("register")}>
+                  <button
+                    type="button"
+                    disabled={busy || accountReady}
+                    onClick={() => {
+                      setError("");
+                      setMode("register");
+                    }}
+                  >
                     Create a shop
                   </button>
                 </>
               ) : (
                 <>
                   Already have an account?{" "}
-                  <button type="button" onClick={() => setMode("login")}>
+                  <button
+                    type="button"
+                    disabled={busy || accountReady}
+                    onClick={() => {
+                      setError("");
+                      setMode("login");
+                    }}
+                  >
                     Sign in
                   </button>
                 </>

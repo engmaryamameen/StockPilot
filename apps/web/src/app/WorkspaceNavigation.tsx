@@ -5,6 +5,7 @@ import {
   ShoppingBag,
   Users,
 } from "lucide-react";
+import { ProfileMenu } from "../shared/ProfileMenu";
 import type { Me, Tab } from "../api/types";
 
 export const workspaceNavigation = [
@@ -21,6 +22,8 @@ type Props = {
   lowStockCount: number;
   collapsed?: boolean;
   onNavigate: (tab: Tab) => void;
+  onLogout: () => void;
+  onExpand?: () => void;
 };
 
 export function WorkspaceNavigation({
@@ -29,21 +32,19 @@ export function WorkspaceNavigation({
   lowStockCount,
   collapsed = false,
   onNavigate,
+  onLogout,
+  onExpand,
 }: Props) {
   return (
     <>
-      <div className="shop-switch" title={collapsed ? me.shopName : undefined}>
-        <span className="shop-avatar" aria-hidden="true">
-          {me.shopName[0].toUpperCase()}
-        </span>
-        <div className={collapsed ? "sr-only" : "shop-details"}>
-          <strong>{me.shopName}</strong>
-          <small>
-            {me.role === "owner" ? "Owner workspace" : "Staff workspace"}
-          </small>
-        </div>
-      </div>
-      <div className={collapsed ? "sr-only" : "nav-label"}>Workspace</div>
+      <ProfileMenu
+        me={me}
+        onLogout={onLogout}
+        variant="workspace"
+        collapsed={collapsed}
+        onExpand={onExpand}
+      />
+      <div className="nav-label">Workspace</div>
       <nav aria-label="Workspace">
         {workspaceNavigation
           .filter((item) => item.key !== "team" || me.role === "owner")
@@ -60,9 +61,12 @@ export function WorkspaceNavigation({
               onClick={() => onNavigate(key)}
             >
               <Icon size={20} aria-hidden="true" />
-              <span className={collapsed ? "nav-tooltip" : "nav-text"}>
-                {label}
-              </span>
+              <span className="nav-text">{label}</span>
+              {collapsed && (
+                <span className="nav-tooltip" aria-hidden="true">
+                  {label}
+                </span>
+              )}
               {key === "overview" && lowStockCount > 0 && (
                 <i
                   className={collapsed ? "nav-alert-dot" : "nav-count"}

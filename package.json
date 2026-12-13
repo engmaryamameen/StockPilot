@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "concurrently -k \"npm run dev -w @stockpilot/api\" \"npm run dev -w @stockpilot/web\"",
     "build": "npm run build -w @stockpilot/api && npm run build -w @stockpilot/web",
-    "test": "npm run test -w @stockpilot/api",
+    "test": "npm run test -w @stockpilot/web && npm run test -w @stockpilot/api",
     "typecheck": "npm run typecheck -w @stockpilot/api && npm run typecheck -w @stockpilot/web",
     "format": "prettier --write \"apps/**/*.{ts,tsx,css,json,html}\" \"*.{json,md,yml}\" \"docs/**/*.md\"",
     "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,json,html}\" \"*.{json,md,yml}\" \"docs/**/*.md\""

@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test src/features/auth/*.test.ts"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.3.4",
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.8.3",
-    "vite": "^6.1.0"
+    "vite": "^6.1.0",
+    "tsx": "^4.19.3"
   }
 }

@@ -31,7 +31,7 @@ export function useWorkspaceData(
   productPage: number,
   orderPage: number,
   productSearch: string,
-  onError: (message: string) => void,
+  onError: (error: unknown) => void,
 ) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,6 +92,8 @@ export function useWorkspaceData(
           snapshotRef.current = next;
           setSnapshot(next);
         }
+      } catch (error) {
+        if (requestId === requestSequence.current) throw error;
       } finally {
         if (requestId === requestSequence.current) setLoading(false);
       }
@@ -100,7 +102,10 @@ export function useWorkspaceData(
   );
 
   useEffect(() => {
-    void refresh().catch((error: Error) => onError(error.message));
+    void refresh().catch(onError);
+    return () => {
+      requestSequence.current++;
+    };
   }, [refresh, onError]);
   const current = snapshot?.shopId === me?.shopId ? snapshot : null;
   return {

@@ -49,40 +49,27 @@ export function WorkspaceShell({
     <div className="shell">
       <aside
         className={`sidebar desktop-sidebar ${collapsed ? "sidebar-collapsed" : ""}`}
+        id="desktop-navigation"
         aria-label="Main navigation"
       >
         <div className="brand">
           <div className="brand-icon" aria-hidden="true">
             <Boxes size={23} />
           </div>
-          <span className={collapsed ? "sr-only" : "brand-name"}>
+          <span className="brand-name">
             Stock<span className="brand-accent">Pilot</span>
           </span>
         </div>
-        <div id="desktop-navigation">
+        <div>
           <WorkspaceNavigation
             me={me}
             activeTab={activeTab}
             lowStockCount={lowStockCount}
             collapsed={collapsed}
+            onExpand={() => setCollapsed(false)}
+            onLogout={onLogout}
             onNavigate={navigate}
           />
-        </div>
-        <div className="sidebar-footer">
-          <button
-            className="sidebar-toggle"
-            aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-            aria-expanded={!collapsed}
-            aria-controls="desktop-navigation"
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            {collapsed ? (
-              <PanelLeftOpen size={20} />
-            ) : (
-              <PanelLeftClose size={20} />
-            )}
-            {!collapsed && <span>Collapse menu</span>}
-          </button>
         </div>
       </aside>
       <Dialog.Root open={mobileNavOpen} onOpenChange={onMobileNavChange}>
@@ -113,12 +100,28 @@ export function WorkspaceShell({
               me={me}
               activeTab={activeTab}
               lowStockCount={lowStockCount}
+              onLogout={onLogout}
               onNavigate={navigate}
             />
           </Dialog.Content>
         </Dialog.Portal>
         <main className="main">
           <header className="topbar">
+            <button
+              className="icon desktop-navigation-toggle"
+              aria-label={
+                collapsed ? "Expand navigation" : "Collapse navigation"
+              }
+              aria-expanded={!collapsed}
+              aria-controls="desktop-navigation"
+              onClick={() => setCollapsed((value) => !value)}
+            >
+              {collapsed ? (
+                <PanelLeftOpen size={20} />
+              ) : (
+                <PanelLeftClose size={20} />
+              )}
+            </button>
             <Dialog.Trigger asChild>
               <button
                 className="icon mobile-only"
