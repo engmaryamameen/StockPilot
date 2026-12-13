@@ -1,0 +1,59 @@
+export type Me = {
+  id: string;
+  shopId: string;
+  role: "owner" | "staff";
+  name: string;
+  shopName: string;
+  currency: "PKR" | "USD";
+};
+export type Product = {
+  id: string;
+  name: string;
+  sku: string;
+  category: string;
+  price_minor: number;
+  cost_minor: number;
+  reorder_threshold: number;
+  barcode: string | null;
+  quantity: number;
+  archived_at: string | null;
+};
+export type Order = {
+  id: string;
+  reference: string;
+  status: "draft" | "completed" | "cancelled";
+  customer_name: string;
+  created_at: string;
+  total_minor: number;
+};
+export type Movement = {
+  id: string;
+  kind: string;
+  delta: number;
+  reason: string;
+  created_at: string;
+  product_name: string;
+  actor_name: string;
+  order_reference?: string;
+};
+export type Dashboard = {
+  from: string;
+  to: string;
+  lowStock: Product[];
+  recentOrders: Order[];
+  recentMovements: Movement[];
+  summary: {
+    sales_minor: string;
+    completed_orders: number;
+    stock_change: number;
+  };
+};
+export type Tab = "overview" | "products" | "stock" | "orders" | "team";
+
+export type StaffMember = {
+  id: string;
+  name: string;
+  email: string;
+  role: "owner" | "staff";
+  active: boolean;
+};

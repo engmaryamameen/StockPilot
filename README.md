@@ -38,7 +38,7 @@ Browser (React + TypeScript) -> REST API (Express + TypeScript) -> PostgreSQL
 
 The web app uses cookie based sessions. The API reloads active shop membership on **every request**; deactivating staff removes their access immediately. Every product, order, order item, and movement belongs to a shop. Product SKUs are unique per shop. Prices are stored as integer minor units, and order items snapshot names, SKUs, and prices so old orders do not change when products are edited or archived.
 
-The API is organized by feature (`auth`, `products`, `stock`, `orders`, `dashboard`, `team`). `core.ts` holds the small shared set of database, session, validation, and transaction helpers. The web app separates the application shell, forms, account setup, shared UI, and API types/helpers. This keeps the rules close to the flows that use them without adding a framework or layers that the first version does not need.
+The API and web app are organized by feature. API routes handle HTTP, schemas validate input, and services own database queries and business rules. The web app separates pages, forms, API types, shared UI, and the workspace shell. See [architecture](docs/architecture.md) for the boundaries and tradeoffs.
 
 Stock is the sum of immutable `inventory_movements`; there is no editable quantity column. The API locks product rows while recording a movement or completing an order. Order completion and cancellation lock the order row and write movements within one database transaction. A retry sees the final order state and does not write movements again. This also ensures only one of two competing sales for the last item succeeds.
 

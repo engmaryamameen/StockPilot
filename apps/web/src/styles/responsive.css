@@ -1,0 +1,116 @@
+@media (max-width: 1100px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .section-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 750px) {
+  .sidebar {
+    position: fixed;
+    z-index: 30;
+    transform: translateX(-100%);
+    transition: transform 0.2s;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .mobile-only {
+    display: grid;
+  }
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: #12231b80;
+    z-index: 25;
+  }
+  .brand .icon {
+    margin-left: auto;
+  }
+  .topbar {
+    height: 62px;
+    padding: 0 17px;
+    gap: 8px;
+  }
+  .breadcrumb {
+    flex: 1;
+  }
+  .today {
+    display: none;
+  }
+  .content {
+    padding: 24px 16px 70px;
+  }
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .page-heading h1 {
+    font-size: 24px;
+  }
+  .heading-actions {
+    width: 100%;
+  }
+  .heading-actions button {
+    flex: 1;
+  }
+  .stat-grid {
+    gap: 10px;
+  }
+  .stat {
+    padding: 15px;
+  }
+  .stat strong {
+    font-size: 19px;
+  }
+  .stat small {
+    font-size: 9px;
+  }
+  .range {
+    flex-wrap: wrap;
+  }
+  .card-head {
+    padding: 17px;
+  }
+  .list {
+    padding: 0 16px;
+  }
+  .auth-page {
+    display: block;
+  }
+  .auth-art {
+    display: none;
+  }
+  .auth-panel {
+    min-height: 100vh;
+    padding: 30px 20px;
+  }
+  .mobile-auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font:
+      800 21px Manrope,
+      sans-serif;
+    color: #168665;
+    margin-bottom: 50px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 420px) {
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat-label {
+    font-size: 11px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .row-main small {
+    max-width: 190px;
+  }
+}

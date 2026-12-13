@@ -1,0 +1,81 @@
+import type { PoolClient } from "pg";
+import type { z } from "zod";
+import { transaction } from "../../shared/db.js";
+import { HttpError } from "../../shared/http.js";
+import type { Actor } from "../../shared/session.js";
+import { stockInput } from "./schema.js";
+
+type StockInput = z.infer<typeof stockInput>;
+type MovementKind = StockInput["kind"] | "cancellation";
+
+export async function availability(
+  client: PoolClient,
+  shopId: string,
+  productId: string,
+): Promise<number> {
+  const result = await client.query<{ quantity: number }>(
+    "SELECT COALESCE(SUM(delta),0)::int AS quantity FROM inventory_movements WHERE shop_id=$1 AND product_id=$2",
+    [shopId, productId],
+  );
+  return result.rows[0].quantity;
+}
+
+export async function insertMovement(
+  client: PoolClient,
+  input: {
+    shopId: string;
+    productId: string;
+    orderId?: string;
+    actorId: string;
+    kind: MovementKind;
+    delta: number;
+    reason: string;
+  },
+) {
+  const result = await client.query(
+    "INSERT INTO inventory_movements(shop_id,product_id,order_id,actor_id,kind,delta,reason) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING *",
+    [
+      input.shopId,
+      input.productId,
+      input.orderId ?? null,
+      input.actorId,
+      input.kind,
+      input.delta,
+      input.reason,
+    ],
+  );
+  return result.rows[0];
+}
+
+function stockDelta(input: StockInput): number {
+  if (input.kind === "correction")
+    return input.direction === "decrease" ? -input.quantity : input.quantity;
+  return input.kind === "sale" || input.kind === "damaged"
+    ? -input.quantity
+    : input.quantity;
+}
+
+export async function recordStock(actor: Actor, input: StockInput) {
+  return transaction(async (client) => {
+    const product = await client.query(
+      "SELECT id FROM products WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL FOR UPDATE",
+      [input.productId, actor.shopId],
+    );
+    if (!product.rowCount) throw new HttpError(404, "Active product not found");
+
+    const current = await availability(client, actor.shopId, input.productId);
+    const delta = stockDelta(input);
+    if (current + delta < 0)
+      throw new HttpError(409, `Only ${current} items available`);
+
+    const movement = await insertMovement(client, {
+      shopId: actor.shopId,
+      productId: input.productId,
+      actorId: actor.id,
+      kind: input.kind,
+      delta,
+      reason: input.reason,
+    });
+    return { ...movement, quantity: current + delta };
+  });
+}
