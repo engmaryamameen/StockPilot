@@ -439,6 +439,13 @@ th {
   letter-spacing: 1px;
   font-weight: 800;
 }
+.row-number {
+  width: 56px;
+  padding-right: 0;
+  color: var(--color-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 td {
   padding: 14px 20px;
   border-top: 1px solid var(--color-line);

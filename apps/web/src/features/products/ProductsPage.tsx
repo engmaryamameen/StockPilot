@@ -3,7 +3,7 @@ import { ProductsIcon } from "../../shared/icons";
 import type { Me, Page, Product } from "../../api/types";
 import { fmt } from "../../shared/format";
 import { Empty } from "../../shared/ui";
-import { Pagination } from "../../shared/Pagination";
+import { Pagination, pageRowNumber } from "../../shared/Pagination";
 export function ProductsPage({
   me,
   products,
@@ -78,6 +78,9 @@ export function ProductsPage({
               <table>
                 <thead>
                   <tr>
+                    <th className="row-number" scope="col">
+                      No.
+                    </th>
                     <th>PRODUCT</th>
                     <th>SKU</th>
                     <th>CATEGORY</th>
@@ -88,8 +91,11 @@ export function ProductsPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((p) => (
+                  {products.map((p, index) => (
                     <tr key={p.id}>
+                      <td className="row-number">
+                        {pageRowNumber(pagination, index)}
+                      </td>
                       <td>
                         <div className="table-product">
                           <span className="product-icon">

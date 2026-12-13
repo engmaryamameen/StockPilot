@@ -26,6 +26,9 @@ export function TeamPage({
           <table>
             <thead>
               <tr>
+                <th className="row-number" scope="col">
+                  No.
+                </th>
                 <th>NAME</th>
                 <th>EMAIL</th>
                 <th>ROLE</th>
@@ -34,8 +37,9 @@ export function TeamPage({
               </tr>
             </thead>
             <tbody>
-              {staff.map((s) => (
+              {staff.map((s, index) => (
                 <tr key={s.id}>
+                  <td className="row-number">{index + 1}</td>
                   <td>
                     <strong>{s.name}</strong>
                   </td>
