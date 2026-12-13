@@ -296,6 +296,9 @@
   }
 }
 @media (max-width: 900px) {
+  .table-card {
+    border-radius: var(--radius-lg);
+  }
   .table-card .table-wrap {
     display: none;
   }

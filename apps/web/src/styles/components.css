@@ -354,6 +354,7 @@
 }
 .table-card {
   overflow: hidden;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
 .products-heading {
   margin-bottom: 17px;
