@@ -74,11 +74,18 @@ export function Workspace({
     }
   }, [me, error, dialog, history, notify]);
 
-  async function run(action: () => Promise<unknown>, successMessage: string) {
+  async function run(
+    action: () => Promise<unknown>,
+    successMessage: string | ((result: unknown) => string),
+  ) {
     setError("");
     try {
-      await action();
-      notify(successMessage);
+      const result = await action();
+      notify(
+        typeof successMessage === "string"
+          ? successMessage
+          : successMessage(result),
+      );
       setDialog(null);
       setSelected(null);
       setHistory(null);

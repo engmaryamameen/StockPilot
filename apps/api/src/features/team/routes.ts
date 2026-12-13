@@ -20,11 +20,11 @@ router.get(
 router.post(
   "/api/invitations",
   asyncRoute(async (request, response) => {
-    const inviteUrl = await createInvitation(
+    const invitation = await createInvitation(
       owner(request),
       invitationInput.parse(request.body).email,
     );
-    response.status(201).json({ inviteUrl });
+    response.status(201).json(invitation);
   }),
 );
 router.post(

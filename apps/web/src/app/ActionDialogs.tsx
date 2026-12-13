@@ -19,7 +19,7 @@ type Props = {
   onHistoryClose: () => void;
   run: (
     action: () => Promise<unknown>,
-    successMessage: string,
+    successMessage: string | ((result: unknown) => string),
   ) => Promise<void>;
 };
 
@@ -95,13 +95,21 @@ export function ActionDialogs({
           ) : (
             <InviteForm
               onSave={(value) =>
-                run(async () => {
-                  const result = await send<{ inviteUrl: string }>(
-                    "/invitations",
-                    value,
-                  );
-                  await navigator.clipboard.writeText(result.inviteUrl);
-                }, "Invite link copied to clipboard")
+                run(
+                  async () => {
+                    const result = await send<{
+                      inviteUrl: string;
+                      emailSent: boolean;
+                    }>("/invitations", value);
+                    if (!result.emailSent)
+                      await navigator.clipboard.writeText(result.inviteUrl);
+                    return result;
+                  },
+                  (result) =>
+                    (result as { emailSent: boolean }).emailSent
+                      ? "Invitation email sent"
+                      : "Invite link copied to clipboard",
+                )
               }
             />
           )}
