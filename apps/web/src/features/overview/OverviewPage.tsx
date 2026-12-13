@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import type { Dashboard, Me, Tab } from "../../api/types";
 import { date, fmt } from "../../shared/format";
-import { Empty, MovementRow, Stat, Status } from "../../shared/ui";
+import { Empty, Stat, Status } from "../../shared/ui";
 import { DateRangeControl } from "../../shared/DateRangeControl";
 import { BasketIcon, ProductsIcon } from "../../shared/icons";
 import {
@@ -17,6 +17,7 @@ import {
   SalesTrendChart,
   StockFlowChart,
 } from "./DashboardCharts";
+import { ActivityPreview } from "./ActivityPreview";
 
 function ListSkeleton() {
   return (
@@ -260,11 +261,7 @@ export function OverviewPage({
         {!dashboard ? (
           <ListSkeleton />
         ) : dashboard.recentMovements.length ? (
-          <div className="list">
-            {dashboard.recentMovements.map((m) => (
-              <MovementRow key={m.id} m={m} />
-            ))}
-          </div>
+          <ActivityPreview movements={dashboard.recentMovements} />
         ) : (
           <Empty
             icon={<History />}

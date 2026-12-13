@@ -150,6 +150,84 @@
 .dashboard-overview .wide {
   margin-top: 14px;
 }
+.activity-preview {
+  padding: 0 20px 12px;
+}
+.activity-columns,
+.activity-entry {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) 110px minmax(200px, 1fr) 70px;
+  align-items: center;
+  gap: 20px;
+}
+.activity-columns {
+  padding: 10px 12px;
+  color: var(--color-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.activity-columns span:last-child {
+  text-align: right;
+}
+.activity-entries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.activity-entry {
+  min-height: 70px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--color-line);
+}
+.activity-product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.activity-product-text,
+.activity-detail {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.activity-product-text strong,
+.activity-detail strong {
+  overflow: hidden;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-product-text small,
+.activity-detail small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+.activity-kind {
+  width: fit-content;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+.activity-kind.received {
+  background: color-mix(in srgb, var(--color-success) 10%, transparent);
+  color: var(--color-success);
+}
+.activity-kind.removed {
+  background: color-mix(in srgb, var(--color-warn) 11%, transparent);
+  color: var(--color-warn);
+}
+.activity-units {
+  font: 800 15px var(--font-display);
+  text-align: right;
+}
 .dashboard-overview .overview-action {
   transition: color var(--motion-fast) ease;
 }
@@ -574,6 +652,36 @@
   }
   .sales-chart {
     grid-column: 1 / -1;
+  }
+}
+@media (max-width: 850px) {
+  .activity-columns {
+    display: none;
+  }
+  .activity-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 13px 2px;
+  }
+  .activity-entry:first-child {
+    border-top: 0;
+  }
+  .activity-product {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .activity-kind {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .activity-detail {
+    grid-column: 1;
+    grid-row: 2;
+    padding-left: 52px;
+  }
+  .activity-units {
+    grid-column: 2;
+    grid-row: 1;
   }
 }
 @media (max-width: 650px) {
