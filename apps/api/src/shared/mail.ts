@@ -14,26 +14,18 @@ const transport = env.smtp
     })
   : null;
 
-export async function sendInvitationEmail(
-  to: string,
-  shopName: string,
-  inviteUrl: string,
-): Promise<boolean> {
+export async function sendMail(message: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<boolean> {
   if (!transport) return false;
   const result = await transport.sendMail({
     from: env.mailFromAddress,
-    to,
-    subject: `You're invited to ${shopName} on StockPilot`,
-    text: [
-      `${shopName} has invited you to join their StockPilot team.`,
-      "",
-      "Accept your invitation:",
-      inviteUrl,
-      "",
-      "This link expires in 7 days. If you weren't expecting this invitation, you can ignore this email.",
-    ].join("\n"),
+    ...message,
   });
-  if (!result.accepted.includes(to)) {
+  if (!result.accepted.includes(message.to)) {
     throw new Error("SMTP did not accept the invitation recipient");
   }
   return true;
