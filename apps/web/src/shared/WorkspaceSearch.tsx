@@ -54,6 +54,23 @@ type Props = {
   staff: StaffMember[];
 };
 
+function SearchResultSkeleton({ label }: { label: string }) {
+  return (
+    <section className="workspace-search-skeleton" aria-hidden="true">
+      <h3>{label}</h3>
+      {[0, 1].map((item) => (
+        <div className="workspace-search-result" key={item}>
+          <span className="search-result-icon skeleton" />
+          <span className="search-skeleton-copy">
+            <span className="skeleton" />
+            <span className="skeleton" />
+          </span>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function WorkspaceSearch({
   canManageTeam,
   onNavigate,
@@ -389,9 +406,13 @@ export function WorkspaceSearch({
               </section>
             )}
             {(waitingForResults || searching) && !failed && (
-              <p className="workspace-search-status" role="status">
-                Searching workspace…
-              </p>
+              <>
+                <p className="sr-only" role="status">
+                  Searching workspace…
+                </p>
+                <SearchResultSkeleton label="Products" />
+                <SearchResultSkeleton label="Orders" />
+              </>
             )}
             {failed && (
               <p className="workspace-search-status" role="status">
