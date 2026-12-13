@@ -6,6 +6,7 @@ import { PersonalDetails } from "./PersonalDetails";
 import { EmailSettings } from "./EmailSettings";
 import { SecuritySettings } from "./SecuritySettings";
 import { AccountOverview } from "./AccountOverview";
+import { ProfileIdentity } from "./ProfileIdentity";
 
 export type Profile = {
   name: string;
@@ -58,6 +59,7 @@ export function ProfilePage({
           <p>Keep your personal details and account security up to date.</p>
         </div>
       </div>
+      <ProfileIdentity profile={profile} me={me} onUpdated={update} />
       <div className="profile-grid">
         <div className="profile-main">
           <PersonalDetails profile={profile} onUpdated={update} />
