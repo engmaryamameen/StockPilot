@@ -64,9 +64,28 @@ export function WorkspaceSearch({
   const [query, setQuery] = useState("");
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [resultsFor, setResultsFor] = useState("");
   const [searching, setSearching] = useState(false);
   const [failed, setFailed] = useState(false);
   const term = query.trim();
+  const normalizedTerm = term.toLocaleLowerCase();
+  const visibleProducts =
+    resultsFor === term
+      ? products.filter((product) =>
+          `${product.name} ${product.sku} ${product.category}`
+            .toLocaleLowerCase()
+            .includes(normalizedTerm),
+        )
+      : [];
+  const visibleOrders =
+    resultsFor === term
+      ? orders.filter((order) =>
+          `${order.reference} ${order.customer_name || ""}`
+            .toLocaleLowerCase()
+            .includes(normalizedTerm),
+        )
+      : [];
+  const waitingForResults = Boolean(term) && resultsFor !== term;
   const people =
     canManageTeam && term
       ? staff.filter((person) =>
@@ -99,6 +118,7 @@ export function WorkspaceSearch({
     if (!open || !term) {
       setProducts([]);
       setOrders([]);
+      setResultsFor("");
       setSearching(false);
       setFailed(false);
       return;
@@ -123,11 +143,13 @@ export function WorkspaceSearch({
           if (controller.signal.aborted) return;
           setProducts(productPage.items);
           setOrders(orderPage.items);
+          setResultsFor(term);
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
           setProducts([]);
           setOrders([]);
+          setResultsFor(term);
           setFailed(true);
           console.error("Workspace search failed", error);
         })
@@ -199,9 +221,10 @@ export function WorkspaceSearch({
                 if (event.key !== "Enter") return;
                 event.preventDefault();
                 if (pages.length) goTo(pages[0].tab);
-                else if (orders.length) showOrders(orders[0].reference);
-                else if (products.length) showProducts(products[0].name);
-                else if (term) showProducts();
+                else if (visibleOrders.length)
+                  showOrders(visibleOrders[0].reference);
+                else if (visibleProducts.length)
+                  showProducts(visibleProducts[0].name);
               }}
             />
             <Dialog.Close
@@ -237,10 +260,10 @@ export function WorkspaceSearch({
                 ))}
               </section>
             )}
-            {term && (
+            {term && visibleProducts.length > 0 && (
               <section aria-label="Products">
                 <h3>Products</h3>
-                {products.map((product) => (
+                {visibleProducts.map((product) => (
                   <button
                     key={product.id}
                     className="workspace-search-result"
@@ -281,10 +304,10 @@ export function WorkspaceSearch({
                 </button>
               </section>
             )}
-            {term && (
+            {term && visibleOrders.length > 0 && (
               <section aria-label="Orders">
                 <h3>Orders</h3>
-                {orders.map((order) => (
+                {visibleOrders.map((order) => (
                   <button
                     key={order.id}
                     className="workspace-search-result"
@@ -351,7 +374,7 @@ export function WorkspaceSearch({
                 ))}
               </section>
             )}
-            {searching && (
+            {(waitingForResults || searching) && !failed && (
               <p className="workspace-search-status" role="status">
                 Searching workspace…
               </p>
@@ -361,6 +384,19 @@ export function WorkspaceSearch({
                 Product and order matches are temporarily unavailable.
               </p>
             )}
+            {term &&
+              !waitingForResults &&
+              !searching &&
+              !failed &&
+              pages.length === 0 &&
+              visibleProducts.length === 0 &&
+              visibleOrders.length === 0 &&
+              people.length === 0 && (
+                <p className="workspace-search-status" role="status">
+                  No matches for “{term}”. Try a page, product name, SKU, order
+                  reference, or team member.
+                </p>
+              )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

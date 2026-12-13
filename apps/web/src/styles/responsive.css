@@ -59,6 +59,10 @@
   }
 }
 @media (max-width: 800px) {
+  html body[data-scroll-locked] {
+    overflow-y: hidden !important;
+    padding-right: var(--removed-body-scroll-bar-size, 0px);
+  }
   .date-sheet {
     position: fixed;
     top: auto;
@@ -180,6 +184,7 @@
     bottom: 0;
     left: 0;
     width: 100%;
+    height: 82dvh;
     max-height: 82dvh;
     padding-bottom: env(safe-area-inset-bottom);
     border-radius: 22px 22px 0 0;
@@ -188,6 +193,12 @@
   }
   .workspace-search-panel[data-state="closed"] {
     animation: sheet-out var(--motion-fast) ease-in;
+  }
+  .workspace-search-input-wrap {
+    flex: none;
+  }
+  .workspace-search-results {
+    flex: 1;
   }
   .workspace-search-panel::before {
     height: 5px;

@@ -67,25 +67,32 @@ textarea:focus-visible,
   position: sticky;
   top: 0;
   z-index: 30;
-  min-height: 72px;
+  min-height: 76px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
-  padding: 0 32px;
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-surface);
+  gap: 22px;
+  padding: 0 30px;
+  border-bottom: 0;
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--color-ambient) 45%, var(--color-surface)) 0%,
+    var(--color-surface) 56%
+  );
+  box-shadow:
+    0 2px 5px #193c2d0a,
+    0 9px 24px color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
 .topbar-leading {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
   min-width: 0;
 }
 .breadcrumb {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
   min-width: 0;
   color: var(--color-muted);
   line-height: 1.25;
@@ -110,7 +117,7 @@ textarea:focus-visible,
 .top-actions {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   flex: none;
 }
 .today {

@@ -13,7 +13,10 @@
   background: linear-gradient(165deg, #101d32f2, #0d1729f5);
 }
 :root[data-theme="dark"] .topbar {
-  background: #152239f5;
+  background: linear-gradient(105deg, #1a3047, #152239 52%, #142137);
+  box-shadow:
+    0 2px 6px #03081745,
+    0 9px 24px #0308173d;
 }
 :root[data-theme="dark"] .card {
   background: linear-gradient(155deg, #1a2a43, #17243b 78%);
