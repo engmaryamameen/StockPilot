@@ -1,5 +1,7 @@
 # StockPilot
 
+![StockPilot: products, stock, and orders in one small-shop workspace](docs/assets/stockpilot-social-preview.png)
+
 **Know what's on your shelves.** StockPilot keeps a small shop's products, stock movements, and orders in one place. Every quantity has a history: a receipt, sale, return, damage report, or correction.
 
 [![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![Verify](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml)
