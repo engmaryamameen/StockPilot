@@ -5,7 +5,7 @@
   width: clamp(190px, 22vw, 360px);
   height: 42px;
   min-width: 0;
-  margin-left: auto;
+  justify-self: center;
   padding: 0 13px;
   border: 1px solid var(--color-line);
   border-radius: 11px;

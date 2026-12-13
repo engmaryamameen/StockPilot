@@ -68,8 +68,8 @@ textarea:focus-visible,
   top: 0;
   z-index: 30;
   min-height: 76px;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 22px;
   padding: 0 30px;
@@ -88,6 +88,7 @@ textarea:focus-visible,
   align-items: center;
   gap: 20px;
   min-width: 0;
+  justify-self: start;
 }
 .breadcrumb {
   display: flex;
@@ -119,6 +120,7 @@ textarea:focus-visible,
   align-items: center;
   gap: 16px;
   flex: none;
+  justify-self: end;
 }
 .today {
   display: inline-flex;
@@ -201,10 +203,25 @@ textarea:focus-visible,
   animation: pop-in var(--motion-fast) ease-out;
 }
 .profile-menu {
+  position: relative;
   min-width: 216px;
   padding: 8px;
   border: 0;
   box-shadow: 0 16px 40px #0e261b1c;
+}
+.profile-menu::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 18px;
+  left: 18px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-brand) 65%, transparent),
+    transparent
+  );
 }
 .profile-menu-item {
   display: flex;
