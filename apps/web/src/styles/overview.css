@@ -40,6 +40,51 @@
   flex-direction: column;
   min-height: 172px;
   padding: 21px;
+  background: var(--stat-surface);
+}
+.stat-surface-mint {
+  --stat-surface: linear-gradient(145deg, #dcefe4, #edf6ef);
+  --stat-action-from: #c9edda;
+  --stat-action-to: #edf8f0;
+  --stat-action-border: #73bc97;
+  --stat-action-border-end: #d6ebdc;
+  --stat-action-ink: #115945;
+}
+.stat-surface-blue {
+  --stat-surface: linear-gradient(145deg, #dfeaf7, #f0f5fb);
+  --stat-action-from: #cedff5;
+  --stat-action-to: #f0f6fc;
+  --stat-action-border: #82a8d9;
+  --stat-action-border-end: #d6e3f1;
+  --stat-action-ink: #295683;
+}
+.stat-surface-amber {
+  --stat-surface: linear-gradient(145deg, #faead1, #fcf5e9);
+  --stat-action-from: #f7dfb9;
+  --stat-action-to: #fff5e3;
+  --stat-action-border: #d4a663;
+  --stat-action-border-end: #f2ddba;
+  --stat-action-ink: #775018;
+}
+.stat-surface-purple {
+  --stat-surface: linear-gradient(145deg, #e9e1f5, #f5f0f9);
+  --stat-action-from: #e2d5f3;
+  --stat-action-to: #f6f0fb;
+  --stat-action-border: #ad91d2;
+  --stat-action-border-end: #e5d9f0;
+  --stat-action-ink: #604889;
+}
+:root[data-theme="dark"] .stat-surface-mint {
+  --stat-surface: linear-gradient(145deg, #183b39, #1c3438);
+}
+:root[data-theme="dark"] .stat-surface-blue {
+  --stat-surface: linear-gradient(145deg, #1d3550, #202f45);
+}
+:root[data-theme="dark"] .stat-surface-amber {
+  --stat-surface: linear-gradient(145deg, #403527, #302f32);
+}
+:root[data-theme="dark"] .stat-surface-purple {
+  --stat-surface: linear-gradient(145deg, #322d4c, #292d43);
 }
 .dashboard-overview .stat-icon {
   position: absolute;
@@ -80,29 +125,27 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  min-height: 32px;
+  min-height: 34px;
   flex: none;
   align-self: flex-end;
-  padding: 5px 11px;
+  padding: 6px 12px;
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 10px;
   background:
-    linear-gradient(
-        115deg,
-        color-mix(in srgb, var(--color-brand) 11%, var(--color-surface)),
-        color-mix(in srgb, var(--color-brand) 4%, var(--color-surface))
-      )
+    linear-gradient(115deg, var(--stat-action-from), var(--stat-action-to))
       padding-box,
     linear-gradient(
         120deg,
-        color-mix(in srgb, var(--color-brand) 50%, transparent),
-        color-mix(in srgb, var(--color-brand) 12%, transparent)
+        var(--stat-action-border),
+        var(--stat-action-border-end)
       )
       border-box;
-  color: var(--color-brand);
+  color: var(--stat-action-ink);
   cursor: pointer;
+  font-family: var(--font-display);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 750;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   transition:
     color var(--motion-fast) ease,
@@ -110,7 +153,7 @@
     transform var(--motion-fast) ease;
 }
 .dashboard-overview .stat-link:hover {
-  color: var(--color-brand-hover);
+  color: var(--stat-action-ink);
   box-shadow: 0 4px 12px #1a392616;
   transform: translateY(-1px);
 }
