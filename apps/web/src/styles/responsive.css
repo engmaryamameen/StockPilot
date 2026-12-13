@@ -53,27 +53,8 @@
   }
 }
 @media (max-width: 800px) {
-  .sidebar {
-    position: fixed;
-    z-index: 35;
-    transform: translateX(-100%);
-    transition: transform var(--motion-base);
-  }
-  .sidebar.open {
-    transform: translateX(0);
-  }
   .mobile-only {
     display: grid;
-  }
-  .overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 34;
-    background: #0d211bb3;
-  }
-  .brand .icon {
-    margin-left: auto;
-    color: #fff;
   }
   .topbar {
     height: 65px;
@@ -300,13 +281,6 @@
   .icon.mobile-only {
     display: grid;
   }
-}
-.sidebar-footnote {
-  display: block;
-  padding: 12px 7px;
-  border-top: 1px solid #ffffff24;
-  color: #9eb7aa;
-  font-size: 12px;
 }
 .product-select {
   flex: 1;
