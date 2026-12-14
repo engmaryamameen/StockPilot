@@ -41,9 +41,11 @@ export function ProfileMenu({
               setExpanded(!expanded);
             }}
           >
-            <span className="shop-avatar" aria-hidden="true">
-              {me.shopName[0].toUpperCase()}
-            </span>
+            <Avatar
+              me={me}
+              className="shop-avatar"
+              fallback={me.shopName[0].toUpperCase()}
+            />
             <span className="shop-details">
               <strong>{me.shopName}</strong>
               <small>

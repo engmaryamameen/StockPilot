@@ -58,6 +58,7 @@
   width: 36px;
   height: 36px;
   flex: none;
+  overflow: hidden;
   display: grid;
   place-items: center;
   border: 1px solid #b5cfc1;
@@ -66,6 +67,11 @@
   color: var(--color-brand);
   font-size: 14px;
   font-weight: 750;
+}
+.shop-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .shop-details {
   min-width: 0;
