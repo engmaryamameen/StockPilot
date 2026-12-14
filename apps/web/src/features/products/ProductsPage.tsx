@@ -6,12 +6,18 @@ import { Empty } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
 import { can } from "../../shared/permissions";
 import { ClearSearchButton } from "../../shared/ClearSearchButton";
+import { SortableHeader, type SortState } from "../../shared/SortableHeader";
+
+export type ProductSortField =
+  "created" | "name" | "sku" | "category" | "price" | "quantity" | "status";
 export function ProductsPage({
   me,
   products,
   pagination,
   search,
   pending,
+  sort,
+  onSort,
   onClearSearch,
   onPageChange,
   onExport,
@@ -24,6 +30,8 @@ export function ProductsPage({
   pagination: Page<Product>;
   search: string;
   pending: boolean;
+  sort: SortState<ProductSortField>;
+  onSort: (field: ProductSortField) => void;
   onClearSearch: () => void;
   onPageChange: (page: number) => void;
   onExport: () => void;
@@ -78,15 +86,49 @@ export function ProductsPage({
               <table>
                 <thead>
                   <tr>
-                    <th className="row-number" scope="col">
-                      No.
-                    </th>
-                    <th>PRODUCT</th>
-                    <th>SKU</th>
-                    <th>CATEGORY</th>
-                    <th>PRICE</th>
-                    <th>IN STOCK</th>
-                    <th>STATUS</th>
+                    <SortableHeader
+                      label="No."
+                      field="created"
+                      sort={sort}
+                      onSort={onSort}
+                      className="row-number"
+                    />
+                    <SortableHeader
+                      label="PRODUCT"
+                      field="name"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="SKU"
+                      field="sku"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="CATEGORY"
+                      field="category"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="PRICE"
+                      field="price"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="IN STOCK"
+                      field="quantity"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="STATUS"
+                      field="status"
+                      sort={sort}
+                      onSort={onSort}
+                    />
                     <th></th>
                   </tr>
                 </thead>

@@ -6,12 +6,18 @@ import { Empty, Status } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
 import { can } from "../../shared/permissions";
 import { ClearSearchButton } from "../../shared/ClearSearchButton";
+import { SortableHeader, type SortState } from "../../shared/SortableHeader";
+
+export type OrderSortField =
+  "created" | "reference" | "customer" | "date" | "total" | "status";
 export function OrdersPage({
   me,
   orders,
   pagination,
   search,
   pending,
+  sort,
+  onSort,
   onClearSearch,
   onPageChange,
   onExport,
@@ -24,6 +30,8 @@ export function OrdersPage({
   pagination: Page<Order>;
   search: string;
   pending: boolean;
+  sort: SortState<OrderSortField>;
+  onSort: (field: OrderSortField) => void;
   onClearSearch: () => void;
   onPageChange: (page: number) => void;
   onExport: () => void;
@@ -73,14 +81,43 @@ export function OrdersPage({
               <table>
                 <thead>
                   <tr>
-                    <th className="row-number" scope="col">
-                      No.
-                    </th>
-                    <th>REFERENCE</th>
-                    <th>CUSTOMER</th>
-                    <th>DATE</th>
-                    <th>TOTAL</th>
-                    <th>STATUS</th>
+                    <SortableHeader
+                      label="No."
+                      field="created"
+                      sort={sort}
+                      onSort={onSort}
+                      className="row-number"
+                    />
+                    <SortableHeader
+                      label="REFERENCE"
+                      field="reference"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="CUSTOMER"
+                      field="customer"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="DATE"
+                      field="date"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="TOTAL"
+                      field="total"
+                      sort={sort}
+                      onSort={onSort}
+                    />
+                    <SortableHeader
+                      label="STATUS"
+                      field="status"
+                      sort={sort}
+                      onSort={onSort}
+                    />
                     <th></th>
                   </tr>
                 </thead>

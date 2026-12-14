@@ -84,6 +84,7 @@ export type StaffMember = {
   id: string;
   name: string;
   email: string;
+  avatarVersion: number | null;
   role: "owner" | "staff";
   active: boolean;
   permissions: Permission[];

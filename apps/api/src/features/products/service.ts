@@ -8,12 +8,29 @@ import { pageResult, type PageQuery } from "../../shared/pagination.js";
 
 type ProductInput = z.infer<typeof productInput>;
 type CreateProductInput = z.infer<typeof createProductInput>;
+type ProductSort = {
+  sortBy:
+    "created" | "name" | "sku" | "category" | "price" | "quantity" | "status";
+  sortDirection: "asc" | "desc";
+};
+
+const productSortExpressions: Record<ProductSort["sortBy"], string> = {
+  created: "p.created_at",
+  name: "LOWER(p.name)",
+  sku: "LOWER(p.sku)",
+  category: "LOWER(p.category)",
+  price: "p.price_minor",
+  quantity: "COALESCE(SUM(m.delta),0)",
+  status:
+    "CASE WHEN COALESCE(SUM(m.delta),0) <= p.reorder_threshold THEN 0 ELSE 1 END",
+};
 
 export async function listProducts(
   shopId: string,
   search: string,
   includeArchived: boolean,
   page: PageQuery,
+  sort: ProductSort = { sortBy: "name", sortDirection: "asc" },
 ) {
   const filter = `p.shop_id=$1 AND ($2::boolean OR p.archived_at IS NULL)
        AND (p.name ILIKE $3 OR p.sku ILIKE $3 OR p.category ILIKE $3 OR p.brand ILIKE $3 OR p.barcode ILIKE $3)`;
@@ -28,7 +45,7 @@ export async function listProducts(
      FROM products p
      LEFT JOIN inventory_movements m ON m.product_id=p.id AND m.shop_id=p.shop_id
      WHERE ${filter}
-     GROUP BY p.id ORDER BY p.name,p.id LIMIT $4 OFFSET $5`,
+     GROUP BY p.id ORDER BY ${productSortExpressions[sort.sortBy]} ${sort.sortDirection === "asc" ? "ASC" : "DESC"},p.id ${sort.sortDirection === "asc" ? "ASC" : "DESC"} LIMIT $4 OFFSET $5`,
       [...params, page.pageSize, (page.page - 1) * page.pageSize],
     ),
   ]);

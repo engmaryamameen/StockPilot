@@ -20,11 +20,37 @@ const hashToken = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
 export async function listStaff(shopId: string) {
-  const result = await pool.query(
-    "SELECT u.id,u.name,u.email,m.role,m.active,m.permissions FROM shop_memberships m JOIN users u ON u.id=m.user_id WHERE m.shop_id=$1 ORDER BY m.role,u.name",
+  const result = await pool.query<{
+    id: string;
+    name: string;
+    email: string;
+    role: "owner" | "staff";
+    active: boolean;
+    permissions: string[];
+    avatar_updated_at: Date | null;
+    has_avatar: boolean;
+  }>(
+    "SELECT u.id,u.name,u.email,m.role,m.active,m.permissions,u.avatar_updated_at,u.avatar_bytes IS NOT NULL AS has_avatar FROM shop_memberships m JOIN users u ON u.id=m.user_id WHERE m.shop_id=$1 ORDER BY m.role,u.name",
     [shopId],
   );
-  return result.rows;
+  return result.rows.map(({ avatar_updated_at, has_avatar, ...member }) => ({
+    ...member,
+    avatarVersion: has_avatar ? (avatar_updated_at?.getTime() ?? null) : null,
+  }));
+}
+
+export async function getStaffAvatar(shopId: string, userId: string) {
+  const result = await pool.query<{
+    avatar_bytes: Buffer | null;
+    avatar_type: string | null;
+  }>(
+    "SELECT u.avatar_bytes,u.avatar_type FROM shop_memberships m JOIN users u ON u.id=m.user_id WHERE m.shop_id=$1 AND m.user_id=$2",
+    [shopId, userId],
+  );
+  const avatar = result.rows[0];
+  if (!avatar?.avatar_bytes || !avatar.avatar_type)
+    throw new HttpError(404, "No team profile photo");
+  return { bytes: avatar.avatar_bytes, type: avatar.avatar_type };
 }
 
 export async function listPendingInvitations(shopId: string) {

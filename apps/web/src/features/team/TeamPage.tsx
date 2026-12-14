@@ -1,9 +1,16 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Mail, MailCheck, Plus } from "lucide-react";
 import type { PendingInvitation, StaffMember } from "../../api/types";
 import { Modal } from "../../shared/ui";
 import { PermissionFields } from "./PermissionFields";
 import type { Permission } from "../../shared/permissions";
+import {
+  SortableHeader,
+  nextSort,
+  type SortState,
+} from "../../shared/SortableHeader";
+
+type TeamSortField = "created" | "name" | "email" | "role" | "access";
 export function TeamPage({
   staff,
   invitations,
@@ -23,6 +30,29 @@ export function TeamPage({
   const [editing, setEditing] = useState<StaffMember | null>(null);
   const [permissions, setPermissions] = useState<Permission[]>([]);
   const [saving, setSaving] = useState(false);
+  const [sort, setSort] = useState<SortState<TeamSortField>>({
+    field: "created",
+    direction: "asc",
+  });
+  const sortedStaff = useMemo(() => {
+    const order = new Map(staff.map((member, index) => [member.id, index]));
+    return [...staff].sort((a, b) => {
+      const comparison =
+        sort.field === "created"
+          ? (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0)
+          : sort.field === "access"
+            ? Number(b.active) - Number(a.active)
+            : a[sort.field].localeCompare(b[sort.field], undefined, {
+                sensitivity: "base",
+              });
+      return (
+        (comparison || a.id.localeCompare(b.id)) *
+        (sort.direction === "asc" ? 1 : -1)
+      );
+    });
+  }, [staff, sort]);
+  const onSort = (field: TeamSortField) =>
+    setSort((current) => nextSort(current, field));
   function edit(member: StaffMember) {
     setEditing(member);
     setPermissions(member.permissions);
@@ -44,22 +74,49 @@ export function TeamPage({
           <table>
             <thead>
               <tr>
-                <th className="row-number" scope="col">
-                  No.
-                </th>
-                <th>NAME</th>
-                <th>EMAIL</th>
-                <th>ROLE</th>
-                <th>ACCESS</th>
+                <SortableHeader
+                  label="No."
+                  field="created"
+                  sort={sort}
+                  onSort={onSort}
+                  className="row-number"
+                />
+                <SortableHeader
+                  label="NAME"
+                  field="name"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <SortableHeader
+                  label="EMAIL"
+                  field="email"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <SortableHeader
+                  label="ROLE"
+                  field="role"
+                  sort={sort}
+                  onSort={onSort}
+                />
+                <SortableHeader
+                  label="ACCESS"
+                  field="access"
+                  sort={sort}
+                  onSort={onSort}
+                />
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              {staff.map((s, index) => (
+              {sortedStaff.map((s, index) => (
                 <tr key={s.id}>
                   <td className="row-number">{index + 1}</td>
                   <td>
-                    <strong>{s.name}</strong>
+                    <div className="team-person">
+                      <TeamAvatar member={s} />
+                      <strong>{s.name}</strong>
+                    </div>
                   </td>
                   <td>{s.email}</td>
                   <td className="capitalize">{s.role}</td>
@@ -84,10 +141,13 @@ export function TeamPage({
           </table>
         </div>
         <div className="mobile-cards">
-          {staff.map((member) => (
+          {sortedStaff.map((member) => (
             <article className="mobile-record" key={member.id}>
               <div className="record-head">
-                <strong>{member.name}</strong>
+                <div className="team-person">
+                  <TeamAvatar member={member} />
+                  <strong>{member.name}</strong>
+                </div>
                 <span className={member.active ? "good-pill" : "neutral-pill"}>
                   {member.active ? "Active" : "Inactive"}
                 </span>
@@ -201,6 +261,21 @@ export function TeamPage({
         </Modal>
       )}
     </>
+  );
+}
+
+function TeamAvatar({ member }: { member: StaffMember }) {
+  return (
+    <span className="team-avatar" aria-hidden="true">
+      {member.avatarVersion ? (
+        <img
+          src={`/api/staff/${member.id}/avatar?v=${member.avatarVersion}`}
+          alt=""
+        />
+      ) : (
+        member.name[0].toUpperCase()
+      )}
+    </span>
   );
 }
 

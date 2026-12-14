@@ -810,6 +810,36 @@ test("product and order lists return bounded pages with stable totals", async ()
       .size,
     3,
   );
+  await receive(cookie, items[0].id, 3);
+  await receive(cookie, items[1].id, 1);
+  const ascendingProducts = await request<{ items: Product[] }>(
+    "/products?pageSize=2&sortBy=quantity&sortDirection=asc",
+    "GET",
+    undefined,
+    cookie,
+  );
+  const lastProduct = await request<{ items: Product[] }>(
+    "/products?page=2&pageSize=2&sortBy=quantity&sortDirection=asc",
+    "GET",
+    undefined,
+    cookie,
+  );
+  assert.deepEqual(
+    [...ascendingProducts.body.items, ...lastProduct.body.items].map(
+      (item) => item.quantity,
+    ),
+    [0, 1, 3],
+  );
+  const descendingProducts = await request<{ items: Product[] }>(
+    "/products?sortBy=quantity&sortDirection=desc",
+    "GET",
+    undefined,
+    cookie,
+  );
+  assert.deepEqual(
+    descendingProducts.body.items.map((item) => item.quantity),
+    [3, 1, 0],
+  );
   await Promise.all(items.map((item) => draft(cookie, item.id)));
   const orders = await request<{ items: Order[]; total: number }>(
     "/orders?page=2&pageSize=2",
@@ -819,8 +849,28 @@ test("product and order lists return bounded pages with stable totals", async ()
   );
   assert.equal(orders.body.total, 3);
   assert.equal(orders.body.items.length, 1);
+  const sortedOrders = await request<{ items: { reference: string }[] }>(
+    "/orders?sortBy=reference&sortDirection=asc",
+    "GET",
+    undefined,
+    cookie,
+  );
+  assert.deepEqual(
+    sortedOrders.body.items.map((item) => item.reference),
+    sortedOrders.body.items.map((item) => item.reference).sort(),
+  );
   assert.equal(
     (await request("/products?pageSize=101", "GET", undefined, cookie)).status,
+    400,
+  );
+  assert.equal(
+    (await request("/products?sortBy=unknown", "GET", undefined, cookie))
+      .status,
+    400,
+  );
+  assert.equal(
+    (await request("/orders?sortDirection=sideways", "GET", undefined, cookie))
+      .status,
     400,
   );
 });

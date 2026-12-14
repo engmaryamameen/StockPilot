@@ -5,6 +5,7 @@ import { acceptInput, accessInput, invitationInput } from "./schema.js";
 import {
   acceptInvitation,
   createInvitation,
+  getStaffAvatar,
   listPendingInvitations,
   listStaff,
   setStaffAccess,
@@ -16,6 +17,17 @@ router.get(
   "/api/staff",
   asyncRoute(async (request, response) => {
     response.json(await listStaff(owner(request).shopId));
+  }),
+);
+router.get(
+  "/api/staff/:id/avatar",
+  asyncRoute(async (request, response) => {
+    const avatar = await getStaffAvatar(
+      owner(request).shopId,
+      uuid.parse(request.params.id),
+    );
+    response.set("Cache-Control", "private, no-store");
+    response.type(avatar.type).send(avatar.bytes);
   }),
 );
 router.get(
