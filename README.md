@@ -1,40 +1,35 @@
 # StockPilot
 
-![StockPilot: products, stock, and orders in one small-shop workspace](docs/assets/stockpilot-social-preview.png)
+**Know what’s on your shelves.**
 
-**Know what's on your shelves.** StockPilot keeps a small shop's products, stock movements, and orders in one place. Every quantity has a history: a receipt, sale, return, damage report, or correction.
+Manage products, track stock changes, and handle orders in one workspace. Every stock change has a record—from deliveries and sales to returns, damage, and corrections.
 
-[![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![Verify](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/verify.yml) · [MIT license](LICENSE)
+[CI checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) · [MIT license](LICENSE)
 
-This is a working portfolio build for a general small shop.
+**Guides:** [Run locally](#run-locally) · [The shop workflow](#the-shop-workflow) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
+
+![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)
 
 ## The shop workflow
 
+Add a product and record its opening or received stock. Create an order draft when a customer is ready; completing it checks availability and records the sale. The dashboard then shows sales, order status, and stock activity for the selected period.
+
 ```mermaid
 flowchart LR
-    A[Add a product] --> B[Receive stock]
-    B --> C[Create an order draft]
-    C --> D[Complete the order]
-    B --> E[(Stock ledger)]
-    D -->|writes a sale movement| E
-    E --> F[Available stock and reorder alerts]
-    D --> G[Sales dashboard]
+    A[Add product] --> B[Record stock received]
+    A --> C[Create order draft]
+    B --> D[(Stock movements)]
+    C --> E[Complete order]
+    E -->|records sale movement| D
+    D --> F[Available stock and low-stock alerts]
+    E --> G[Sales and order status]
 ```
 
-The dashboard brings sales, order status, stock movement, and recent activity together for a selected date range. Owners can export products and orders as CSV and invite staff with specific product, stock, order, or dashboard permissions. The interface works on phones, tablets, and desktops.
+Owners can export product and order lists as CSV and invite staff with specific permissions. The workspace adapts to phone, tablet, and desktop screens.
 
-### Rules behind the numbers
+## Run locally
 
-- **Stock is a ledger.** A product's available quantity is calculated from immutable movements; it is never silently overwritten.
-- **A sale is one transaction.** Completing an order locks the relevant rows, checks availability, updates the order, and records sale movements together. Retrying a completed order cannot deduct stock again.
-- **Old orders keep their meaning.** Each item stores the name, SKU, and price at the time of sale, even if the product changes later.
-- **Access is checked on the server.** Queries are scoped to the shop, and staff actions are checked against their current permissions.
-
-The [architecture notes](docs/architecture.md) explain these choices and their tradeoffs. The [API reference](docs/api.md) lists the endpoints and request shapes.
-
-## Run it locally
-
-You need **Node.js 22+**, npm, and Docker or a local PostgreSQL 16 server.
+From the repository root, use **Node.js 22+**, npm, and Docker. The included Compose database uses PostgreSQL 16; `.env.example` already points to its local port.
 
 ```bash
 cp .env.example .env
@@ -44,21 +39,32 @@ npm run db:migrate -w @stockpilot/api
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) and create a shop. Vite sends `/api` requests to the local API on port 4000.
+Open [http://localhost:5173](http://localhost:5173) and create a shop. The web app forwards `/api` requests to the API on port 4000.
 
-For fictional sample data, run `npm run db:seed -w @stockpilot/api` and sign in with `demo@stockpilot.local` / `demo-password-123`. The seed cannot run in production. Local invitations use shareable links by default; set `MAIL_PROVIDER=smtp`, `MAIL_FROM_ADDRESS`, and the `SMTP_*` variables in `.env` to send email.
+**Optional sample data:** Run `npm run db:seed -w @stockpilot/api`, then sign in with `demo@stockpilot.local` / `demo-password-123`. These are local sample-data credentials. Invitations use shareable links by default in local development; [deployment](docs/deployment.md) explains SMTP setup for email delivery.
+
+## Rules behind the numbers
+
+- **Stock has a history.** Available quantity is calculated from recorded movements. Corrections add a movement instead of rewriting earlier ones.
+- **Completing a sale is atomic.** The API locks the relevant rows, checks stock, completes the order, and records sale movements in one transaction. Retrying an already completed order does not deduct stock twice.
+- **Past orders keep their details.** Order items retain the product name, SKU, and price recorded at the time, even if the product changes later.
+- **Access follows the current shop and permissions.** The server scopes data to the shop and checks staff permissions for each protected action.
+
+See the [architecture notes](docs/architecture.md) for the data model and transaction boundaries, and the [API reference](docs/api.md) for endpoints and request shapes.
 
 ## Project layout
 
 ```text
-apps/web/   React, TypeScript, Vite; pages and feature-specific UI
-apps/api/   Express, TypeScript; routes, validation, services, migrations
+apps/web/   React, TypeScript, Vite; pages and feature UI
+apps/api/   Express, TypeScript; routes, services, and migrations
 docs/       Architecture, API, deployment, and discovery notes
 ```
 
-The web and API are organized by feature. Shared code holds cross-cutting concerns, including session loading, database transactions, and reusable controls, without moving feature rules into a general-purpose layer.
+The two apps are organized by feature. Shared code covers session loading, database access, and reusable controls.
 
 ## Verification
+
+Start PostgreSQL and set `DATABASE_URL` in `.env` before running the API tests. The tests create isolated shops.
 
 ```bash
 npm run format:check
@@ -67,8 +73,12 @@ npm run build
 npm test
 ```
 
-API tests require PostgreSQL and the `DATABASE_URL` in `.env`; they create isolated test shops. GitHub Actions runs formatting, types, build, and integration tests on pull requests. See [CONTRIBUTING.md](CONTRIBUTING.md) for the branch and PR workflow.
+GitHub Actions runs these checks on pull requests. [CONTRIBUTING.md](CONTRIBUTING.md) describes the branch and review workflow.
 
-## Deployment
+## Deployment and documentation
 
-The [deployment guide](docs/deployment.md) covers PostgreSQL, HTTPS, SMTP, migrations, and release checks. Shop research is tracked in the [discovery notes](docs/discovery.md).
+The [deployment guide](docs/deployment.md) covers hosting, HTTPS, SMTP, migrations, and release checks. The [discovery notes](docs/discovery.md) hold the research plan.
+
+## Project status and license
+
+StockPilot is a portfolio project for a general small shop. It is available under the [MIT license](LICENSE).
