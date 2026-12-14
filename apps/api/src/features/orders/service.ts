@@ -79,19 +79,36 @@ export async function createOrder(actor: Actor, input: OrderInput) {
     throw new HttpError(400, "Add each product only once");
   }
   return transaction(async (client) => {
+    const products = new Map<string, ProductRow>();
+    // Match the lock order used at completion so concurrent stock changes cannot
+    // slip between checking a product and saving the draft.
+    for (const item of [...input.items].sort((a, b) =>
+      a.productId.localeCompare(b.productId),
+    )) {
+      const product = await client.query<ProductRow>(
+        "SELECT id,name,sku,price_minor FROM products WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL FOR UPDATE",
+        [item.productId, actor.shopId],
+      );
+      if (!product.rowCount)
+        throw new HttpError(404, "Active product not found");
+      const snapshot = product.rows[0];
+      const current = await availability(client, actor.shopId, snapshot.id);
+      if (current < item.quantity) {
+        throw new HttpError(
+          409,
+          `${snapshot.name}: ${current} available, ${item.quantity} needed`,
+        );
+      }
+      products.set(snapshot.id, snapshot);
+    }
+
     const reference = `SP-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString("hex").toUpperCase()}`;
     const order = await client.query<OrderRow>(
       "INSERT INTO orders(shop_id,reference,customer_name,created_by) VALUES($1,$2,$3,$4) RETURNING *",
       [actor.shopId, reference, input.customerName, actor.id],
     );
     for (const item of input.items) {
-      const product = await client.query<ProductRow>(
-        "SELECT id,name,sku,price_minor FROM products WHERE id=$1 AND shop_id=$2 AND archived_at IS NULL",
-        [item.productId, actor.shopId],
-      );
-      if (!product.rowCount)
-        throw new HttpError(404, "Active product not found");
-      const snapshot = product.rows[0];
+      const snapshot = products.get(item.productId)!;
       await client.query(
         "INSERT INTO order_items(shop_id,order_id,product_id,product_name,sku,quantity,unit_price_minor) VALUES($1,$2,$3,$4,$5,$6,$7)",
         [

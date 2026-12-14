@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useToast } from "../shared/ToastProvider";
 import { api, send, request, ApiError } from "../api/client";
-import type { Me, Movement, Product, StaffMember, Tab } from "../api/types";
+import type {
+  Me,
+  Movement,
+  Order,
+  Product,
+  StaffMember,
+  Tab,
+} from "../api/types";
 import { can, canOpenTab, type Permission } from "../shared/permissions";
 import { StockPage } from "../features/inventory/StockPage";
 import { OrdersPage, type OrderSortField } from "../features/orders/OrdersPage";
@@ -65,6 +72,8 @@ export function Workspace({
     direction: "desc",
   });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+  const orderActionRef = useRef(false);
   const [from, setFrom] = useState(thirtyDaysAgo);
   const [to, setTo] = useState(today);
   const handleError = useCallback(
@@ -89,6 +98,7 @@ export function Workspace({
     productsPending,
     ordersPending,
     refresh,
+    updateOrderStatus,
   } = useWorkspaceData(
     me,
     from,
@@ -136,10 +146,12 @@ export function Workspace({
   async function run(
     action: () => Promise<unknown>,
     successMessage: string | ((result: unknown) => string),
+    onSuccess?: (result: unknown) => void,
   ) {
     setError("");
     try {
       const result = await action();
+      onSuccess?.(result);
       notify(
         typeof successMessage === "string"
           ? successMessage
@@ -160,6 +172,28 @@ export function Workspace({
       });
     } catch (cause) {
       handleError(cause);
+    }
+  }
+
+  async function runOrderAction(order: Order, action: "complete" | "cancel") {
+    if (orderActionRef.current) return;
+    orderActionRef.current = true;
+    setPendingOrderId(order.id);
+    try {
+      await run(
+        () =>
+          api<Pick<Order, "id" | "status">>(`/orders/${order.id}/${action}`, {
+            method: "POST",
+          }),
+        `Order ${order.reference} ${action === "complete" ? "completed" : "cancelled"}.`,
+        (result) => {
+          const updated = result as Pick<Order, "id" | "status">;
+          updateOrderStatus(updated.id, updated.status);
+        },
+      );
+    } finally {
+      orderActionRef.current = false;
+      setPendingOrderId(null);
     }
   }
 
@@ -295,18 +329,9 @@ export function Workspace({
             onPageChange={setOrderPage}
             onExport={() => exportFile("orders")}
             onNewOrder={() => setDialog("order")}
-            onComplete={(order) =>
-              run(
-                () => api(`/orders/${order.id}/complete`, { method: "POST" }),
-                `Order ${order.reference} completed.`,
-              )
-            }
-            onCancel={(order) =>
-              run(
-                () => api(`/orders/${order.id}/cancel`, { method: "POST" }),
-                `Order ${order.reference} cancelled.`,
-              )
-            }
+            pendingOrderId={pendingOrderId}
+            onComplete={(order) => void runOrderAction(order, "complete")}
+            onCancel={(order) => void runOrderAction(order, "cancel")}
           />
         )}
         {!loading && tab === "team" && me.role === "owner" && (

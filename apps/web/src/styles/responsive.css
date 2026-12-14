@@ -454,7 +454,7 @@
     padding: 20px;
     max-height: calc(100vh - 20px);
   }
-  .order-item {
+  .order-item-main {
     flex-wrap: wrap;
   }
   .order-item .field {

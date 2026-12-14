@@ -57,6 +57,25 @@ export function useWorkspaceData(
   const requestSequence = useRef(0);
   const snapshotRef = useRef<Snapshot | null>(null);
 
+  const updateOrderStatus = useCallback(
+    (id: string, status: Order["status"]) => {
+      const cached = snapshotRef.current;
+      if (!cached) return;
+      const next = {
+        ...cached,
+        orders: {
+          ...cached.orders,
+          items: cached.orders.items.map((order) =>
+            order.id === id ? { ...order, status } : order,
+          ),
+        },
+      };
+      snapshotRef.current = next;
+      setSnapshot(next);
+    },
+    [],
+  );
+
   const refresh = useCallback(
     async (force = false) => {
       if (!me) return;
@@ -215,21 +234,16 @@ export function useWorkspaceData(
     },
     productOptions: current?.productOptions ?? [],
     loading,
-    productsPending:
-      current?.productSearch !== productSearch ||
-      current?.productPage !== productPage ||
-      current?.productSort.field !== productSort.field ||
-      current?.productSort.direction !== productSort.direction,
-    ordersPending:
-      current?.orderSearch !== orderSearch ||
-      current?.orderPage !== orderPage ||
-      current?.orderSort.field !== orderSort.field ||
-      current?.orderSort.direction !== orderSort.direction,
+    productsPending: Boolean(
+      current && current.productSearch !== productSearch,
+    ),
+    ordersPending: Boolean(current && current.orderSearch !== orderSearch),
     dashboard:
       current?.from === from && current.to === to ? current.dashboard : null,
     stockMovements: current?.stockMovements ?? [],
     staff: current?.staff ?? [],
     invitations: current?.invitations ?? [],
     refresh,
+    updateOrderStatus,
   };
 }

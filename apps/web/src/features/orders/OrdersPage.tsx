@@ -7,6 +7,10 @@ import { Pagination, pageRowNumber } from "../../shared/Pagination";
 import { can } from "../../shared/permissions";
 import { ClearSearchButton } from "../../shared/ClearSearchButton";
 import { SortableHeader, type SortState } from "../../shared/SortableHeader";
+import {
+  MobileLoadingCards,
+  TableLoadingRows,
+} from "../../shared/TableLoading";
 
 export type OrderSortField =
   "created" | "reference" | "customer" | "date" | "total" | "status";
@@ -22,6 +26,7 @@ export function OrdersPage({
   onPageChange,
   onExport,
   onNewOrder,
+  pendingOrderId,
   onComplete,
   onCancel,
 }: {
@@ -36,6 +41,7 @@ export function OrdersPage({
   onPageChange: (page: number) => void;
   onExport: () => void;
   onNewOrder: () => void;
+  pendingOrderId: string | null;
   onComplete: (order: Order) => void;
   onCancel: (order: Order) => void;
 }) {
@@ -71,13 +77,9 @@ export function OrdersPage({
             <ClearSearchButton onClick={onClearSearch} />
           </div>
         )}
-        {pending ? (
-          <div className="product-search-pending" role="status">
-            Finding matching orders…
-          </div>
-        ) : orders.length ? (
+        {pending || orders.length ? (
           <>
-            <div className="table-wrap">
+            <div className="table-wrap" aria-busy={pending}>
               <table>
                 <thead>
                   <tr>
@@ -122,78 +124,106 @@ export function OrdersPage({
                   </tr>
                 </thead>
                 <tbody>
-                  {orders.map((o, index) => (
-                    <tr key={o.id}>
-                      <td className="row-number">
-                        {pageRowNumber(pagination, index)}
-                      </td>
-                      <td>
-                        <strong>{o.reference}</strong>
-                      </td>
-                      <td>{o.customer_name || "Walk-in"}</td>
-                      <td>{date(o.created_at)}</td>
-                      <td>{fmt(o.total_minor, me.currency)}</td>
-                      <td>
-                        <Status status={o.status} />
-                      </td>
-                      <td>
-                        <div className="row-actions">
-                          {can(me, "orders.manage") && o.status === "draft" && (
-                            <button onClick={() => onComplete(o)}>
-                              Complete
-                            </button>
-                          )}
-                          {can(me, "orders.manage") &&
-                            o.status !== "cancelled" && (
-                              <button onClick={() => onCancel(o)}>
-                                Cancel
-                              </button>
-                            )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                  {pending ? (
+                    <TableLoadingRows columns={7} />
+                  ) : (
+                    orders.map((o, index) => (
+                      <tr key={o.id}>
+                        <td className="row-number">
+                          {pageRowNumber(pagination, index)}
+                        </td>
+                        <td>
+                          <strong>{o.reference}</strong>
+                        </td>
+                        <td>{o.customer_name || "Walk-in"}</td>
+                        <td>{date(o.created_at)}</td>
+                        <td>{fmt(o.total_minor, me.currency)}</td>
+                        <td>
+                          <Status status={o.status} />
+                        </td>
+                        <td>
+                          <div className="row-actions">
+                            {can(me, "orders.manage") &&
+                              o.status === "draft" && (
+                                <button
+                                  onClick={() => onComplete(o)}
+                                  disabled={Boolean(pendingOrderId)}
+                                >
+                                  {pendingOrderId === o.id
+                                    ? "Completing…"
+                                    : "Complete"}
+                                </button>
+                              )}
+                            {can(me, "orders.manage") &&
+                              o.status !== "cancelled" && (
+                                <button
+                                  onClick={() => onCancel(o)}
+                                  disabled={Boolean(pendingOrderId)}
+                                >
+                                  {pendingOrderId === o.id
+                                    ? "Working…"
+                                    : "Cancel"}
+                                </button>
+                              )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
-            <div className="mobile-cards">
-              {orders.map((o) => (
-                <article className="mobile-record" key={o.id}>
-                  <div className="record-head">
-                    <strong>{o.reference}</strong>
-                    <Status status={o.status} />
-                  </div>
-                  <div className="record-details">
-                    <div>
-                      <small>Customer</small>
-                      <strong>{o.customer_name || "Walk-in"}</strong>
+            <div className="mobile-cards" aria-busy={pending}>
+              {pending ? (
+                <MobileLoadingCards />
+              ) : (
+                orders.map((o) => (
+                  <article className="mobile-record" key={o.id}>
+                    <div className="record-head">
+                      <strong>{o.reference}</strong>
+                      <Status status={o.status} />
                     </div>
-                    <div>
-                      <small>Placed</small>
-                      <strong>{date(o.created_at)}</strong>
+                    <div className="record-details">
+                      <div>
+                        <small>Customer</small>
+                        <strong>{o.customer_name || "Walk-in"}</strong>
+                      </div>
+                      <div>
+                        <small>Placed</small>
+                        <strong>{date(o.created_at)}</strong>
+                      </div>
+                      <div>
+                        <small>Total</small>
+                        <strong>{fmt(o.total_minor, me.currency)}</strong>
+                      </div>
                     </div>
-                    <div>
-                      <small>Total</small>
-                      <strong>{fmt(o.total_minor, me.currency)}</strong>
-                    </div>
-                  </div>
-                  {can(me, "orders.manage") && o.status !== "cancelled" && (
-                    <div className="record-actions">
-                      {o.status === "draft" && (
+                    {can(me, "orders.manage") && o.status !== "cancelled" && (
+                      <div className="record-actions">
+                        {o.status === "draft" && (
+                          <button
+                            className="primary"
+                            onClick={() => onComplete(o)}
+                            disabled={Boolean(pendingOrderId)}
+                          >
+                            {pendingOrderId === o.id
+                              ? "Completing…"
+                              : "Complete order"}
+                          </button>
+                        )}
                         <button
-                          className="primary"
-                          onClick={() => onComplete(o)}
+                          className="secondary"
+                          onClick={() => onCancel(o)}
+                          disabled={Boolean(pendingOrderId)}
                         >
-                          Complete order
+                          {pendingOrderId === o.id
+                            ? "Working…"
+                            : "Cancel order"}
                         </button>
-                      )}
-                      <button className="secondary" onClick={() => onCancel(o)}>
-                        Cancel order
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
+                      </div>
+                    )}
+                  </article>
+                ))
+              )}
             </div>
             <Pagination result={pagination} onPageChange={onPageChange} />
           </>
