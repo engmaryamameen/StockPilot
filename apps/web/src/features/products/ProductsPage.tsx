@@ -5,6 +5,7 @@ import { fmt } from "../../shared/format";
 import { Empty } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
 import { can } from "../../shared/permissions";
+import { ClearSearchButton } from "../../shared/ClearSearchButton";
 export function ProductsPage({
   me,
   products,
@@ -64,11 +65,7 @@ export function ProductsPage({
             <span className="count">
               {pending ? "Searching products…" : `Results for “${search}”`}
             </span>
-            {search && (
-              <button className="text-button" onClick={onClearSearch}>
-                Clear search
-              </button>
-            )}
+            {search && <ClearSearchButton onClick={onClearSearch} />}
           </div>
         )}
         {pending ? (

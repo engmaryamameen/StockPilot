@@ -7,6 +7,7 @@ import { EmailSettings } from "./EmailSettings";
 import { SecuritySettings } from "./SecuritySettings";
 import { AccountOverview } from "./AccountOverview";
 import { ProfileIdentity } from "./ProfileIdentity";
+import { ShopSettings } from "./ShopSettings";
 
 export type Profile = {
   name: string;
@@ -63,10 +64,11 @@ export function ProfilePage({
       <div className="profile-grid">
         <div className="profile-main">
           <PersonalDetails profile={profile} onUpdated={update} />
-          <EmailSettings profile={profile} onUpdated={update} />
+          {me.role === "owner" && <ShopSettings onUpdated={onUpdated} />}
         </div>
         <div className="profile-side">
           <SecuritySettings email={profile.email} />
+          <EmailSettings profile={profile} onUpdated={update} />
           <AccountOverview me={me} onDeactivated={onDeactivated} />
         </div>
       </div>

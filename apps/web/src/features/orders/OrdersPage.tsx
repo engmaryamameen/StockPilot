@@ -5,6 +5,7 @@ import { date, fmt } from "../../shared/format";
 import { Empty, Status } from "../../shared/ui";
 import { Pagination, pageRowNumber } from "../../shared/Pagination";
 import { can } from "../../shared/permissions";
+import { ClearSearchButton } from "../../shared/ClearSearchButton";
 export function OrdersPage({
   me,
   orders,
@@ -59,9 +60,7 @@ export function OrdersPage({
                 ? "Searching orders…"
                 : `${pagination.total} ${pagination.total === 1 ? "order" : "orders"} matching “${search}”`}
             </span>
-            <button className="text-button" onClick={onClearSearch}>
-              Clear search
-            </button>
+            <ClearSearchButton onClick={onClearSearch} />
           </div>
         )}
         {pending ? (
