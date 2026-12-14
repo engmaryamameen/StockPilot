@@ -22,17 +22,15 @@ button:disabled {
   cursor: not-allowed;
 }
 button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
 [role="combobox"]:focus-visible,
 [data-radix-popper-content-wrapper] [data-highlighted]:focus-visible {
   outline: 2px solid var(--color-brand);
   outline-offset: 2px;
 }
-:where(input, textarea):focus-visible {
+:is(input, textarea):focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 ::selection {
   background: #c7e7d6;

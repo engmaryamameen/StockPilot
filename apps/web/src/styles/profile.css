@@ -171,6 +171,25 @@
 .profile-form-footer .secondary {
   min-height: 42px;
 }
+.shop-currency-note {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.shop-currency-note strong {
+  color: var(--color-ink);
+}
+.shop-currency-note small {
+  flex-basis: 100%;
+  line-height: 1.5;
+}
+.profile-loading {
+  color: var(--color-muted);
+  font-size: 14px;
+}
 .profile-current-email {
   display: grid;
   gap: 5px;

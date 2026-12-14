@@ -164,10 +164,13 @@
   background: #fff;
   color: var(--color-muted);
   box-shadow: 0 2px 5px #1c3b4808;
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 .auth-input-wrap:focus-within {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .auth-input-wrap input {
   width: 100%;

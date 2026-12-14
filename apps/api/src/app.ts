@@ -16,13 +16,14 @@ import { router as orders } from "./features/orders/routes.js";
 import { router as dashboard } from "./features/dashboard/routes.js";
 import { router as team } from "./features/team/routes.js";
 import { router as profile } from "./features/profile/routes.js";
+import { router as shop } from "./features/shop/routes.js";
 
 export const app = express();
 app.use(cors({ origin: env.webOrigin, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 app.use("/api", loadSession);
-app.use(auth, products, inventory, orders, dashboard, team, profile);
+app.use(auth, products, inventory, orders, dashboard, team, profile, shop);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {

@@ -377,6 +377,31 @@
   padding: 18px 20px;
   border-bottom: 1px solid var(--color-line);
 }
+.clear-search-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast),
+    color var(--motion-fast),
+    background var(--motion-fast);
+}
+.clear-search-button:hover {
+  border-color: var(--color-brand);
+  background: var(--color-brand-soft);
+  color: var(--color-brand-hover);
+}
 .search {
   display: flex;
   align-items: center;
@@ -387,10 +412,13 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 .search:focus-within {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .search input {
   width: 100%;
@@ -646,6 +674,13 @@ td strong {
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: 14px;
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+.field :is(input, textarea):focus-visible,
+.order-item input:focus-visible {
+  border-color: var(--color-focus-border);
 }
 .field textarea {
   min-height: 100px;
@@ -773,8 +808,8 @@ td strong {
 .select-trigger[data-state="open"],
 .select-trigger:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .select-content {
   min-width: var(--radix-select-trigger-width);
@@ -823,8 +858,8 @@ td strong {
 }
 .select-search:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .select-search-options {
   max-height: 315px;
