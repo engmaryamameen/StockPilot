@@ -214,17 +214,17 @@ export function OrderStatusChart({
     {
       label: "Completed",
       count: status.completed,
-      color: "var(--chart-sales)",
+      color: "var(--chart-status-completed)",
     },
-    { label: "Draft", count: status.draft, color: "var(--chart-orders)" },
+    { label: "Draft", count: status.draft, color: "var(--chart-status-draft)" },
     {
       label: "Cancelled",
       count: status.cancelled,
-      color: "var(--chart-cancelled)",
+      color: "var(--chart-status-cancelled)",
     },
   ];
   const ring = total
-    ? `conic-gradient(var(--chart-sales) 0 ${completed}%, var(--chart-orders) ${completed}% ${completed + draft}%, var(--chart-cancelled) ${completed + draft}% 100%)`
+    ? `conic-gradient(var(--chart-status-completed) 0 ${completed}%, var(--chart-status-draft) ${completed}% ${completed + draft}%, var(--chart-status-cancelled) ${completed + draft}% 100%)`
     : undefined;
   const selectSegment = (clientX: number, clientY: number, rect: DOMRect) => {
     const x = clientX - rect.left - rect.width / 2;
