@@ -4,6 +4,7 @@ import { actor } from "../../shared/session.js";
 import { requirePermission } from "../../shared/permissions.js";
 import { orderInput } from "./schema.js";
 import { pageQuery } from "../../shared/pagination.js";
+import { z } from "zod";
 import {
   cancelOrder,
   completeOrder,
@@ -13,6 +14,12 @@ import {
 } from "./service.js";
 
 export const router = Router();
+const orderSort = z.object({
+  sortBy: z
+    .enum(["created", "reference", "customer", "date", "total", "status"])
+    .default("date"),
+  sortDirection: z.enum(["asc", "desc"]).default("desc"),
+});
 
 router.get(
   "/api/orders",
@@ -22,6 +29,7 @@ router.get(
         requirePermission(actor(request), "orders.view").shopId,
         pageQuery.parse(request.query),
         String(request.query.search || "").slice(0, 100),
+        orderSort.parse(request.query),
       ),
     );
   }),

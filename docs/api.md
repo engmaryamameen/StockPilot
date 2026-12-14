@@ -22,9 +22,10 @@ All request and response bodies are JSON unless otherwise noted. Errors return `
 | GET              | `/api/dashboard?from=YYYY-MM-DD&to=YYYY-MM-DD`              | Activity and date-range summary                     |
 | GET              | `/api/export/products.csv`, `/api/export/orders.csv`        | Owner-only CSV downloads                            |
 | GET, POST        | `/api/staff`, `/api/invitations`                            | Owner-only team and invitation management           |
+| GET              | `/api/staff/:id/avatar`                                     | Owner-only team profile photo                       |
 | POST             | `/api/invitations/accept`                                   | Create a staff account                              |
 | PATCH            | `/api/staff/:id`                                            | Owner changes staff status or permissions           |
 
 For `POST /api/products`, send `name`, `sku`, `category`, `priceMinor`, `costMinor`, `reorderThreshold`, and optional `barcode`. For `POST /api/stock`, send `productId`, `kind`, `quantity`, `reason`, and `direction` for a correction. For `POST /api/orders`, send `customerName` and `items: [{productId, quantity}]`.
 
-`GET /api/products` and `GET /api/orders` accept `page` (starting at 1) and `pageSize` (1–100, default 20). They return `{ items, total, page, pageSize }`. Products also accept `search` and `archived=true`. Authentication endpoints return HTTP 429 with `Retry-After` after repeated attempts. The dashboard accepts an optional IANA `timeZone`; API clients that omit it use UTC.
+`GET /api/products` and `GET /api/orders` accept `page` (starting at 1) and `pageSize` (1–100, default 20). They return `{ items, total, page, pageSize }`. Both accept `search`, `sortBy`, and `sortDirection` (`asc` or `desc`). Product sort fields are `created`, `name`, `sku`, `category`, `price`, `quantity`, and `status`; order fields are `created`, `reference`, `customer`, `date`, `total`, and `status`. Products also accept `archived=true`. Authentication endpoints return HTTP 429 with `Retry-After` after repeated attempts. The dashboard accepts an optional IANA `timeZone`; API clients that omit it use UTC.

@@ -1,12 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useToast } from "../shared/ToastProvider";
 import { api, send, request, ApiError } from "../api/client";
 import type { Me, Movement, Product, StaffMember, Tab } from "../api/types";
 import { can, canOpenTab, type Permission } from "../shared/permissions";
 import { StockPage } from "../features/inventory/StockPage";
-import { OrdersPage } from "../features/orders/OrdersPage";
+import { OrdersPage, type OrderSortField } from "../features/orders/OrdersPage";
 import { OverviewPage } from "../features/overview/OverviewPage";
-import { ProductsPage } from "../features/products/ProductsPage";
+import {
+  ProductsPage,
+  type ProductSortField,
+} from "../features/products/ProductsPage";
+import { nextSort, type SortState } from "../shared/SortableHeader";
 import { TeamPage } from "../features/team/TeamPage";
 import { ProfilePage } from "../features/profile/ProfilePage";
 import { ActionDialogs, type DialogKind } from "./ActionDialogs";
@@ -49,8 +53,17 @@ export function Workspace({
   const [history, setHistory] = useState<Movement[] | null>(null);
   const [search, setSearch] = useState("");
   const [orderSearch, setOrderSearch] = useState("");
+  const previousTab = useRef(tab);
   const [productPage, setProductPage] = useState(1);
   const [orderPage, setOrderPage] = useState(1);
+  const [productSort, setProductSort] = useState<SortState<ProductSortField>>({
+    field: "name",
+    direction: "asc",
+  });
+  const [orderSort, setOrderSort] = useState<SortState<OrderSortField>>({
+    field: "date",
+    direction: "desc",
+  });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [from, setFrom] = useState(thirtyDaysAgo);
   const [to, setTo] = useState(today);
@@ -84,6 +97,8 @@ export function Workspace({
     orderPage,
     search,
     orderSearch,
+    productSort,
+    orderSort,
     handleError,
   );
 
@@ -95,6 +110,21 @@ export function Workspace({
         ) ?? "profile",
       );
   }, [me, tab]);
+
+  useEffect(() => {
+    const departed = previousTab.current;
+    if (departed !== tab) {
+      if (departed === "products" && search) {
+        setSearch("");
+        setProductPage(1);
+      }
+      if (departed === "orders" && orderSearch) {
+        setOrderSearch("");
+        setOrderPage(1);
+      }
+      previousTab.current = tab;
+    }
+  }, [tab, search, orderSearch]);
 
   useEffect(() => {
     if (me && error && !dialog && !history) {
@@ -222,6 +252,11 @@ export function Workspace({
             pagination={products}
             search={search}
             pending={productsPending}
+            sort={productSort}
+            onSort={(field) => {
+              setProductSort((current) => nextSort(current, field));
+              setProductPage(1);
+            }}
             onClearSearch={() => {
               setSearch("");
               setProductPage(1);
@@ -248,6 +283,11 @@ export function Workspace({
             pagination={orders}
             search={orderSearch}
             pending={ordersPending}
+            sort={orderSort}
+            onSort={(field) => {
+              setOrderSort((current) => nextSort(current, field));
+              setOrderPage(1);
+            }}
             onClearSearch={() => {
               setOrderSearch("");
               setOrderPage(1);

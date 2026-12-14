@@ -4,6 +4,7 @@ import { actor } from "../../shared/session.js";
 import { requirePermission } from "../../shared/permissions.js";
 import { createProductInput, productInput } from "./schema.js";
 import { pageQuery } from "../../shared/pagination.js";
+import { z } from "zod";
 import {
   archiveProduct,
   createProduct,
@@ -13,6 +14,12 @@ import {
 } from "./service.js";
 
 export const router = Router();
+const productSort = z.object({
+  sortBy: z
+    .enum(["created", "name", "sku", "category", "price", "quantity", "status"])
+    .default("name"),
+  sortDirection: z.enum(["asc", "desc"]).default("asc"),
+});
 
 router.get(
   "/api/products",
@@ -25,6 +32,7 @@ router.get(
         search,
         request.query.archived === "true",
         pageQuery.parse(request.query),
+        productSort.parse(request.query),
       ),
     );
   }),

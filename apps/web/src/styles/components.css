@@ -459,6 +459,32 @@ th {
   letter-spacing: 1px;
   font-weight: 800;
 }
+.table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+.table-sort:hover,
+.table-sort--active {
+  color: var(--color-brand);
+}
+.table-sort:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.table-sort svg {
+  flex: none;
+}
 .row-number {
   width: 56px;
   padding-right: 0;

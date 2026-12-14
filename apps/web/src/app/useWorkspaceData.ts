@@ -11,6 +11,9 @@ import type {
   StaffMember,
 } from "../api/types";
 import { can } from "../shared/permissions";
+import type { SortState } from "../shared/SortableHeader";
+import type { ProductSortField } from "../features/products/ProductsPage";
+import type { OrderSortField } from "../features/orders/OrdersPage";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
@@ -18,6 +21,7 @@ type Snapshot = {
   shopId: string;
   role: Me["role"];
   permissions: string;
+  avatarVersion: number | null | undefined;
   from: string;
   to: string;
   timeZone: string;
@@ -25,6 +29,8 @@ type Snapshot = {
   orderPage: number;
   productSearch: string;
   orderSearch: string;
+  productSort: SortState<ProductSortField>;
+  orderSort: SortState<OrderSortField>;
   products: Page<Product>;
   orders: Page<Order>;
   productOptions: Product[];
@@ -42,6 +48,8 @@ export function useWorkspaceData(
   orderPage: number,
   productSearch: string,
   orderSearch: string,
+  productSort: SortState<ProductSortField>,
+  orderSort: SortState<OrderSortField>,
   onError: (error: unknown) => void,
 ) {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
@@ -58,6 +66,7 @@ export function useWorkspaceData(
         cached?.shopId === me.shopId &&
         cached.role === me.role &&
         cached.permissions === me.permissions.join() &&
+        cached.avatarVersion === me.avatarVersion &&
         !force
           ? cached
           : null;
@@ -80,10 +89,12 @@ export function useWorkspaceData(
                 pageSize: 20,
               } as Page<Product>)
             : previous?.productPage === productPage &&
-                previous.productSearch === productSearch
+                previous.productSearch === productSearch &&
+                previous.productSort.field === productSort.field &&
+                previous.productSort.direction === productSort.direction
               ? Promise.resolve(previous.products)
               : api<Page<Product>>(
-                  `/products?page=${productPage}&search=${encodeURIComponent(productSearch)}`,
+                  `/products?page=${productPage}&search=${encodeURIComponent(productSearch)}&sortBy=${productSort.field}&sortDirection=${productSort.direction}`,
                 ),
           !can(me, "orders.view")
             ? Promise.resolve({
@@ -93,10 +104,12 @@ export function useWorkspaceData(
                 pageSize: 20,
               } as Page<Order>)
             : previous?.orderPage === orderPage &&
-                previous.orderSearch === orderSearch
+                previous.orderSearch === orderSearch &&
+                previous.orderSort.field === orderSort.field &&
+                previous.orderSort.direction === orderSort.direction
               ? Promise.resolve(previous.orders)
               : api<Page<Order>>(
-                  `/orders?page=${orderPage}&search=${encodeURIComponent(orderSearch)}`,
+                  `/orders?page=${orderPage}&search=${encodeURIComponent(orderSearch)}&sortBy=${orderSort.field}&sortDirection=${orderSort.direction}`,
                 ),
           !can(me, "products.view")
             ? Promise.resolve([] as Product[])
@@ -135,6 +148,7 @@ export function useWorkspaceData(
             shopId: me.shopId,
             role: me.role,
             permissions: me.permissions.join(),
+            avatarVersion: me.avatarVersion,
             from,
             to,
             timeZone,
@@ -142,6 +156,8 @@ export function useWorkspaceData(
             orderPage,
             productSearch,
             orderSearch,
+            productSort,
+            orderSort,
             products,
             orders,
             productOptions,
@@ -159,7 +175,17 @@ export function useWorkspaceData(
         if (requestId === requestSequence.current) setLoading(false);
       }
     },
-    [me, from, to, productPage, orderPage, productSearch, orderSearch],
+    [
+      me,
+      from,
+      to,
+      productPage,
+      orderPage,
+      productSearch,
+      orderSearch,
+      productSort,
+      orderSort,
+    ],
   );
 
   useEffect(() => {
@@ -191,9 +217,14 @@ export function useWorkspaceData(
     loading,
     productsPending:
       current?.productSearch !== productSearch ||
-      current?.productPage !== productPage,
+      current?.productPage !== productPage ||
+      current?.productSort.field !== productSort.field ||
+      current?.productSort.direction !== productSort.direction,
     ordersPending:
-      current?.orderSearch !== orderSearch || current?.orderPage !== orderPage,
+      current?.orderSearch !== orderSearch ||
+      current?.orderPage !== orderPage ||
+      current?.orderSort.field !== orderSort.field ||
+      current?.orderSort.direction !== orderSort.direction,
     dashboard:
       current?.from === from && current.to === to ? current.dashboard : null,
     stockMovements: current?.stockMovements ?? [],

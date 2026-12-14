@@ -9,6 +9,18 @@ import { orderInput } from "./schema.js";
 import { pageResult, type PageQuery } from "../../shared/pagination.js";
 
 type OrderInput = z.infer<typeof orderInput>;
+type OrderSort = {
+  sortBy: "created" | "reference" | "customer" | "date" | "total" | "status";
+  sortDirection: "asc" | "desc";
+};
+const orderSortExpressions: Record<OrderSort["sortBy"], string> = {
+  created: "o.created_at",
+  reference: "LOWER(o.reference)",
+  customer: "LOWER(COALESCE(o.customer_name,'Walk-in'))",
+  date: "o.created_at",
+  total: "COALESCE(SUM(i.quantity*i.unit_price_minor),0)",
+  status: "o.status",
+};
 type OrderRow = {
   id: string;
   reference: string;
@@ -22,7 +34,12 @@ type ProductRow = {
 };
 type ItemRow = { product_id: string; product_name: string; quantity: number };
 
-export async function listOrders(shopId: string, page: PageQuery, search = "") {
+export async function listOrders(
+  shopId: string,
+  page: PageQuery,
+  search = "",
+  sort: OrderSort = { sortBy: "date", sortDirection: "desc" },
+) {
   const filter =
     "o.shop_id=$1 AND (o.reference ILIKE $2 OR o.customer_name ILIKE $2)";
   const params = [shopId, `%${search}%`];
@@ -34,7 +51,7 @@ export async function listOrders(shopId: string, page: PageQuery, search = "") {
     pool.query(
       `SELECT o.*,COALESCE(SUM(i.quantity*i.unit_price_minor),0)::int AS total_minor
        FROM orders o LEFT JOIN order_items i ON i.order_id=o.id AND i.shop_id=o.shop_id
-       WHERE ${filter} GROUP BY o.id ORDER BY o.created_at DESC,o.id DESC LIMIT $3 OFFSET $4`,
+       WHERE ${filter} GROUP BY o.id ORDER BY ${orderSortExpressions[sort.sortBy]} ${sort.sortDirection === "asc" ? "ASC" : "DESC"},o.id ${sort.sortDirection === "asc" ? "ASC" : "DESC"} LIMIT $3 OFFSET $4`,
       [...params, page.pageSize, (page.page - 1) * page.pageSize],
     ),
   ]);

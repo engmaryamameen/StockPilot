@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import sharp from "sharp";
 
 config({ path: fileURLToPath(new URL("../../../../.env", import.meta.url)) });
 const port = 6200 + Math.floor(Math.random() * 900);
@@ -142,6 +143,38 @@ test("only the owner can update shop details without changing another shop", asy
     password: "safe-password-123",
   });
   assert.equal(staff.status, 201);
+  const portrait = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: "#176d58" },
+  })
+    .png()
+    .toBuffer();
+  const uploaded = await fetch(`${base}/profile/avatar`, {
+    method: "PUT",
+    headers: { "Content-Type": "image/png", Cookie: staff.cookie },
+    body: portrait,
+  });
+  assert.equal(uploaded.status, 200);
+  const members = await request<
+    { id: string; name: string; avatarVersion: number | null }[]
+  >("/staff", "GET", undefined, firstOwner);
+  const staffMember = members.body.find((member) => member.name === "Staff");
+  assert.ok(staffMember?.avatarVersion);
+  const photoPath = `/staff/${staffMember.id}/avatar`;
+  const visiblePhoto = await fetch(base + photoPath, {
+    headers: { Cookie: firstOwner },
+  });
+  assert.equal(visiblePhoto.status, 200);
+  assert.equal(visiblePhoto.headers.get("content-type"), "image/webp");
+  assert.equal(
+    (await fetch(base + photoPath, { headers: { Cookie: secondOwner } }))
+      .status,
+    404,
+  );
+  assert.equal(
+    (await fetch(base + photoPath, { headers: { Cookie: staff.cookie } }))
+      .status,
+    403,
+  );
   assert.equal(
     (await request("/shop", "GET", undefined, staff.cookie)).status,
     403,
