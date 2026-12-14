@@ -396,10 +396,24 @@ test("dashboard charts reconcile across shops and local time zones", async () =>
   );
 });
 
-test("only one simultaneous sale can take the last unit", async () => {
+test("drafts respect available stock and only one simultaneous sale can take the last unit", async () => {
   const cookie = await owner();
   const item = await product(cookie);
   await receive(cookie, item.id, 1);
+  const rejected = await request<{ error: string }>(
+    "/orders",
+    "POST",
+    { customerName: "Walk-in", items: [{ productId: item.id, quantity: 2 }] },
+    cookie,
+  );
+  assert.equal(rejected.status, 409);
+  assert.match(rejected.body.error, /Cable: 1 available, 2 needed/);
+  assert.equal(
+    (await request<{ total: number }>("/orders", "GET", undefined, cookie)).body
+      .total,
+    0,
+  );
+  assert.equal(await quantity(cookie, item.id), 1);
   const [first, second] = await Promise.all([
     draft(cookie, item.id),
     draft(cookie, item.id),
@@ -713,6 +727,7 @@ test("staff permissions are copied from invitations and enforced on each request
     ).status,
     201,
   );
+  await receive(shopOwner, item.id, 1);
   assert.equal(
     (
       await request(
@@ -840,6 +855,7 @@ test("product and order lists return bounded pages with stable totals", async ()
     descendingProducts.body.items.map((item) => item.quantity),
     [3, 1, 0],
   );
+  await receive(cookie, items[2].id, 1);
   await Promise.all(items.map((item) => draft(cookie, item.id)));
   const orders = await request<{ items: Order[]; total: number }>(
     "/orders?page=2&pageSize=2",
@@ -880,6 +896,8 @@ test("order search matches references and customers within a shop", async () => 
   const secondShop = await owner();
   const firstProduct = await product(firstShop);
   const secondProduct = await product(secondShop);
+  await receive(firstShop, firstProduct.id, 1);
+  await receive(secondShop, secondProduct.id, 1);
   const customerName = `Customer-${randomUUID()}`;
   const created = await request<{ reference: string }>(
     "/orders",
