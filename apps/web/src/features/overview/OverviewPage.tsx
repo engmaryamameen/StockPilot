@@ -19,23 +19,11 @@ import {
 } from "./DashboardCharts";
 import { MovementPreview } from "../../shared/MovementPreview";
 import { canOpenTab, can } from "../../shared/permissions";
-
-function ListSkeleton() {
-  return (
-    <div className="list" aria-label="Loading activity">
-      {[0, 1].map((index) => (
-        <div
-          className="list-row dashboard-loading-row"
-          key={index}
-          aria-hidden="true"
-        >
-          <span className="skeleton loading-row-icon" />
-          <span className="skeleton loading-row-text" />
-        </div>
-      ))}
-    </div>
-  );
-}
+import {
+  ChartSkeletons,
+  ListSkeleton,
+  MetricSkeletons,
+} from "./DashboardSkeletons";
 
 export function OverviewPage({
   me,
@@ -135,19 +123,7 @@ export function OverviewPage({
           />
         </div>
       ) : (
-        <div className="stat-grid" aria-label="Loading dashboard metrics">
-          {Array.from({ length: 4 }, (_, index) => (
-            <div
-              className="stat card dashboard-loading-stat"
-              key={index}
-              aria-hidden="true"
-            >
-              <span className="skeleton loading-label" />
-              <span className="skeleton loading-value" />
-              <span className="skeleton loading-note" />
-            </div>
-          ))}
-        </div>
+        <MetricSkeletons />
       )}
       {dashboard ? (
         <div className="dashboard-chart-grid">
@@ -156,21 +132,7 @@ export function OverviewPage({
           <StockFlowChart trend={dashboard.trend} />
         </div>
       ) : (
-        <div
-          className="dashboard-chart-grid"
-          aria-label="Loading dashboard charts"
-        >
-          {Array.from({ length: 3 }, (_, index) => (
-            <div
-              className="card analytics-card dashboard-loading-chart"
-              key={index}
-              aria-hidden="true"
-            >
-              <span className="skeleton loading-chart-title" />
-              <span className="skeleton loading-chart-plot" />
-            </div>
-          ))}
-        </div>
+        <ChartSkeletons />
       )}
       <div className="section-grid">
         <section className="card">
@@ -189,7 +151,7 @@ export function OverviewPage({
             )}
           </div>
           {!dashboard ? (
-            <ListSkeleton />
+            <ListSkeleton rows={3} />
           ) : dashboard.lowStock.length ? (
             <div
               className="list"
@@ -233,7 +195,7 @@ export function OverviewPage({
             )}
           </div>
           {!dashboard ? (
-            <ListSkeleton />
+            <ListSkeleton rows={3} />
           ) : dashboard.recentOrders.length ? (
             <div
               className="list"
@@ -278,7 +240,7 @@ export function OverviewPage({
           )}
         </div>
         {!dashboard ? (
-          <ListSkeleton />
+          <ListSkeleton rows={4} />
         ) : dashboard.recentMovements.length ? (
           <MovementPreview movements={dashboard.recentMovements} />
         ) : (
