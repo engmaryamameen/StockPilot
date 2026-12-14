@@ -4,9 +4,9 @@
 
 Manage products, track stock changes, and handle orders in one workspace. Every stock change has a record—from deliveries and sales to returns, damage, and corrections.
 
-[![Checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml/badge.svg)](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) [![MIT license](https://img.shields.io/badge/license-MIT-176B57)](LICENSE)
+[CI checks](https://github.com/engmaryamameen/StockPilot/actions/workflows/checks.yml) · [MIT license](LICENSE)
 
-**Explore:** [The shop workflow](#the-shop-workflow) · [Run locally](#run-locally) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
+**Guides:** [Run locally](#run-locally) · [The shop workflow](#the-shop-workflow) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
 
 ![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)
 
