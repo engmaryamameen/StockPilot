@@ -82,12 +82,16 @@ export function Modal({
   children,
   error,
   className,
+  open = true,
+  returnFocusTo,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   error?: string;
   className?: string;
+  open?: boolean;
+  returnFocusTo?: React.RefObject<HTMLElement | null>;
 }) {
   const titleId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
@@ -106,7 +110,7 @@ export function Modal({
   );
   return (
     <Dialog.Root
-      open
+      open={open}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
@@ -118,6 +122,11 @@ export function Modal({
           className={`modal app-modal${className ? ` ${className}` : ""}`}
           aria-labelledby={titleId}
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            if (!returnFocusTo?.current) return;
+            event.preventDefault();
+            returnFocusTo.current.focus();
+          }}
           onOpenAutoFocus={(event) => {
             const field = contentRef.current?.querySelector<HTMLElement>(
               "input, textarea, [role='combobox']",

@@ -16,6 +16,7 @@ const server = spawn(process.execPath, ["--import", "tsx", "src/server.ts"], {
     PORT: String(port),
     NODE_ENV: "test",
     MAIL_PROVIDER: "link",
+    TEST_RUN_ID: randomUUID(),
   },
   stdio: ["ignore", "pipe", "pipe"],
 });

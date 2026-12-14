@@ -204,6 +204,50 @@
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
+.profile-email-control {
+  position: relative;
+  display: block;
+}
+.profile-email-field > label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+.profile-email-control input {
+  width: 100%;
+  padding-right: 90px;
+  color: var(--color-ink);
+  text-overflow: ellipsis;
+}
+.profile-email-control button {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-brand);
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    color var(--motion-fast),
+    background var(--motion-fast);
+}
+.profile-email-control button:hover {
+  color: var(--color-brand-hover);
+  background: var(--color-brand-soft);
+}
+.profile-email-footer {
+  justify-content: space-between;
+}
+.profile-email-modal {
+  width: min(520px, calc(100vw - 28px));
+}
 .profile-verification {
   margin-top: 22px;
   padding-top: 22px;
