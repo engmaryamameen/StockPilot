@@ -16,6 +16,8 @@
   --color-brand: #176d58;
   --color-brand-hover: #105944;
   --color-brand-soft: #e4f3eb;
+  --color-focus-border: #8dbba9;
+  --shadow-focus: 0 0 0 3px rgb(23 109 88 / 8%);
   --color-sidebar: #142b29;
   --color-danger: #a94335;
   --color-danger-soft: #fceae5;
@@ -57,6 +59,8 @@
   --color-brand: #83dfc4;
   --color-brand-hover: #a6efd9;
   --color-brand-soft: #204b4a;
+  --color-focus-border: #68b4a7;
+  --shadow-focus: 0 0 0 3px rgb(131 223 196 / 12%);
   --color-danger: #ffab9b;
   --color-danger-soft: #442b37;
   --color-warn: #f1c784;

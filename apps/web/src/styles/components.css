@@ -412,10 +412,13 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   color: var(--color-muted);
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
 }
 .search:focus-within {
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .search input {
   width: 100%;
@@ -671,6 +674,13 @@ td strong {
   background: var(--color-surface);
   color: var(--color-ink);
   font-size: 14px;
+  transition:
+    border-color var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease;
+}
+.field :is(input, textarea):focus-visible,
+.order-item input:focus-visible {
+  border-color: var(--color-focus-border);
 }
 .field textarea {
   min-height: 100px;
@@ -798,8 +808,8 @@ td strong {
 .select-trigger[data-state="open"],
 .select-trigger:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .select-content {
   min-width: var(--radix-select-trigger-width);
@@ -848,8 +858,8 @@ td strong {
 }
 .select-search:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
-  box-shadow: 0 0 0 2px #176d5826;
+  border-color: var(--color-focus-border);
+  box-shadow: var(--shadow-focus);
 }
 .select-search-options {
   max-height: 315px;

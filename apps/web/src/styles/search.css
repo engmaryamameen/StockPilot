@@ -27,9 +27,9 @@
 .topbar-search-trigger:hover,
 .topbar-search-trigger:focus-visible {
   outline: none;
-  border-color: var(--color-brand);
+  border-color: var(--color-focus-border);
   color: var(--color-ink);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand) 16%, transparent);
+  box-shadow: var(--shadow-focus);
 }
 .search-shortcut {
   display: inline-flex;
