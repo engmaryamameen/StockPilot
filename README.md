@@ -81,7 +81,7 @@ The [deployment guide](docs/deployment.md) covers hosting, HTTPS, SMTP, migratio
 
 ## Video walkthrough
 
-[Watch the 2:17 StockPilot demo](docs/assets/stockpilot-demo.mp4?raw=1) for a tour of the product, stock, order, team, and mobile flows.
+[▶ Watch the StockPilot demo (2:17)](https://engmaryamameen.github.io/StockPilot/watch-demo.html) — a tour of the product, stock, order, team, and mobile flows.
 
 ## Project status and license
 
