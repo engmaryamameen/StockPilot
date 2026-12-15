@@ -8,7 +8,9 @@ Manage products, track stock changes, and handle orders in one workspace. Every 
 
 **Guides:** [Run locally](#run-locally) · [The shop workflow](#the-shop-workflow) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
 
-![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)
+[![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)](docs/assets/stockpilot-demo.mp4?raw=1)
+
+[Watch the StockPilot walkthrough (2:17)](docs/assets/stockpilot-demo.mp4?raw=1)
 
 ## The shop workflow
 
