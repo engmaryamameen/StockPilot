@@ -8,9 +8,7 @@ Manage products, track stock changes, and handle orders in one workspace. Every 
 
 **Guides:** [Run locally](#run-locally) · [The shop workflow](#the-shop-workflow) · [Architecture](docs/architecture.md) · [API reference](docs/api.md) · [Deployment](docs/deployment.md)
 
-[![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)](docs/assets/stockpilot-demo.mp4?raw=1)
-
-[Watch the StockPilot walkthrough (2:17)](docs/assets/stockpilot-demo.mp4?raw=1)
+![StockPilot social preview showing the product, stock, and order workflow](docs/assets/stockpilot-social-preview.png)
 
 ## The shop workflow
 
@@ -80,6 +78,10 @@ GitHub Actions runs these checks on pull requests. [CONTRIBUTING.md](CONTRIBUTIN
 ## Deployment and documentation
 
 The [deployment guide](docs/deployment.md) covers hosting, HTTPS, SMTP, migrations, and release checks. The [discovery notes](docs/discovery.md) hold the research plan.
+
+## Video walkthrough
+
+[Watch the 2:17 StockPilot demo](docs/assets/stockpilot-demo.mp4?raw=1) for a tour of the product, stock, order, team, and mobile flows.
 
 ## Project status and license
 
