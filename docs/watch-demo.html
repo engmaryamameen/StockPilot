@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f8f6" />
+    <title>Watch the StockPilot demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #f5f8f6;
+        color: #1d302b;
+      }
+      main {
+        width: min(100% - 32px, 1080px);
+        margin: clamp(32px, 7vw, 88px) auto;
+      }
+      a {
+        color: #176955;
+        text-underline-offset: 3px;
+      }
+      a:focus-visible,
+      video:focus-visible {
+        outline: 2px solid #176955;
+        outline-offset: 4px;
+      }
+      .eyebrow {
+        margin: 0 0 12px;
+        color: #176955;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+      }
+      p {
+        max-width: 65ch;
+        line-height: 1.6;
+      }
+      video {
+        display: block;
+        width: 100%;
+        margin: 28px 0 24px;
+        border-radius: 14px;
+        background: #132923;
+        box-shadow: 0 24px 64px #193c2c1a;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">StockPilot · video walkthrough</p>
+      <h1>See the shop workflow in action.</h1>
+      <p>
+        Products, stock history, orders, team permissions, and the mobile layout
+        in 2 minutes 17 seconds.
+      </p>
+      <video
+        controls
+        preload="metadata"
+        poster="assets/stockpilot-social-preview.png"
+        aria-label="StockPilot product demo"
+      >
+        <source src="assets/stockpilot-demo.mp4" type="video/mp4" />
+        Your browser cannot play this video.
+      </video>
+      <a href="https://github.com/engmaryamameen/StockPilot"
+        >Back to the StockPilot repository</a
+      >
+    </main>
+  </body>
+</html>

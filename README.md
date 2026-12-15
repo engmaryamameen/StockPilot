@@ -79,6 +79,10 @@ GitHub Actions runs these checks on pull requests. [CONTRIBUTING.md](CONTRIBUTIN
 
 The [deployment guide](docs/deployment.md) covers hosting, HTTPS, SMTP, migrations, and release checks. The [discovery notes](docs/discovery.md) hold the research plan.
 
+## Video walkthrough
+
+[▶ Watch the StockPilot demo (2:17)](https://engmaryamameen.github.io/StockPilot/watch-demo.html) — a tour of the product, stock, order, team, and mobile flows.
+
 ## Project status and license
 
 StockPilot is a portfolio project for a general small shop. It is available under the [MIT license](LICENSE).
